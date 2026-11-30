@@ -369,6 +369,11 @@ const CASA: Escenario = {
     { id: 'mesa', nombre: 'Mesa', tipo: 'mesa', x: 238, y: 151, ancho: 90, alto: 34 },
     { id: 'suelo1', nombre: 'Rincón izquierdo', tipo: 'rincon_izq', x: 30, y: 186, ancho: 56, alto: 140 },
     { id: 'suelo2', nombre: 'Rincón derecho', tipo: 'rincon_der', x: 438, y: 186, ancho: 80, alto: 140 },
+    // R045: sillón, cama o estantería contra la pared izquierda, con el cuadro arriba; alfombra y perro en el suelo.
+    { id: 'mueble', nombre: 'Contra la pared', tipo: 'suelo', x: 112, y: 194, ancho: 118, alto: 90 },
+    { id: 'pared', nombre: 'Pared', tipo: 'pared', x: 150, y: 128, ancho: 48, alto: 38 },
+    { id: 'alfombra', nombre: 'Piso', tipo: 'alfombra', x: 112, y: 266, ancho: 130, alto: 58, toque: 12 },
+    { id: 'perro', nombre: 'Rincón del perro', tipo: 'mascota', x: 392, y: 236, ancho: 44, alto: 40 },
   ],
   recogibles: [
     { id: 'moneda', imagen: 'moneda', x: 200, y: 256, monedas: 8, frase: '¡Una moneda bajo la mesa! Para la alcancía. ¿Quién deja plata tirada? Ah, sí: yo.' },

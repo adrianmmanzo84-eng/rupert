@@ -9,15 +9,17 @@ import { Combo, type Marcador, aviso, flotar, montarMinijuego, ritmo, terminarMi
 const DURACION = 60_000;
 /** Segundos extra al cerrar un baúl bien cargado. */
 const PREMIO_TIEMPO = 6_000;
-const COLS = 8;
-const FILAS = 5;
-const CELDA = 28;
-/** Esquina del baúl (px del mundo). */
-const BX = 216;
-const BY = 72;
+const COLS = 10;
+const FILAS = 4;
+const CELDA = 22;
+/** El auto (dibujo del autor, R045) y la esquina del hueco del baúl, en px del mundo. */
+const AUTO_X = 148;
+const AUTO_Y = -20;
+const BX = 203;
+const BY = 91;
 /** Dónde espera la pieza en la vereda. */
-const VX = 96;
-const VY = 150;
+const VX = 76;
+const VY = 128;
 
 /**
  * Cargar la mudanza (R044, etapas 8 y 9): encastrar cajas y muebles en el baúl del auto.
@@ -59,9 +61,9 @@ export class Mudanza extends Phaser.Scene {
     this.input.dragDistanceThreshold = 6 * E;
     this.dibujarVereda();
     this.nuevoBaul(false);
-    boton(this, 30, 214, 60, 20, 'Girar', () => this.girar(), 11).cont.setDepth(40);
-    boton(this, 96, 214, 72, 20, 'Descartar', () => this.descartar(), 11).cont.setDepth(40);
-    boton(this, 300, 232, 100, 20, 'Cerrar baúl', () => this.cerrarBaul(), 11).cont.setDepth(40);
+    boton(this, 14, 200, 58, 20, 'Girar', () => this.girar(), 11).cont.setDepth(40);
+    boton(this, 78, 200, 66, 20, 'Descartar', () => this.descartar(), 11).cont.setDepth(40);
+    boton(this, 14, 224, 130, 20, 'Cerrar baúl', () => this.cerrarBaul(), 11).cont.setDepth(40);
     this.input.on('drag', (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container, x: number, y: number) => {
       obj.setPosition(x, y);
       this.mostrarFantasma();
@@ -73,51 +75,50 @@ export class Mudanza extends Phaser.Scene {
 
   private dibujarVereda(): void {
     const g = this.add.graphics().setDepth(2);
-    g.fillStyle(0x000000, 0.25).fillRoundedRect(20 * E, 70 * E, 160 * E, 140 * E, 6 * E);
-    texto(this, VX + 4, 76, 'Para cargar', { tam: 10, color: '#c9b9a6' }).setOrigin(0.5, 0).setDepth(3);
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(12 * E, 52 * E, 132 * E, 142 * E, 6 * E);
+    texto(this, VX, 56, 'Para cargar', { tam: 10, color: '#c9b9a6' }).setOrigin(0.5, 0).setDepth(3);
   }
 
-  /** El baúl abierto del auto: carrocería, tapa levantada y la grilla de casillas. */
+  /** El auto con el baúl abierto (dibujo del autor) y una grilla tenue sobre el hueco. */
   private nuevoBaul(conAuto: boolean): void {
     this.baul = nuevoBaul(COLS, FILAS);
     this.colocadas = 0;
     this.capaBaul?.destroy();
     const c = this.add.container(0, 0).setDepth(5);
     this.capaBaul = c;
+    c.add(this.add.image(AUTO_X * E, AUTO_Y * E, 'baul').setOrigin(0));
     const g = this.add.graphics();
     const w = COLS * CELDA;
     const h = FILAS * CELDA;
-    // Tapa abierta arriba, carrocería alrededor y paragolpes abajo.
-    g.fillStyle(0x5b7fa6, 1).fillRoundedRect((BX - 10) * E, (BY - 30) * E, (w + 20) * E, 22 * E, 6 * E);
-    g.fillStyle(0x89a9cc, 1).fillRect((BX - 4) * E, (BY - 26) * E, (w + 8) * E, 6 * E);
-    g.fillStyle(0x4a6a8f, 1).fillRect((BX - 12) * E, (BY - 6) * E, (w + 24) * E, (h + 16) * E);
-    g.fillStyle(0x1e1a24, 1).fillRect((BX - 2) * E, (BY - 2) * E, (w + 4) * E, (h + 4) * E);
-    g.fillStyle(0x2c2734, 1).fillRect(BX * E, BY * E, w * E, h * E);
-    g.lineStyle(E, 0x3a3444, 1);
-    for (let i = 1; i < COLS; i++) g.lineBetween((BX + i * CELDA) * E, BY * E, (BX + i * CELDA) * E, (BY + h) * E);
-    for (let j = 1; j < FILAS; j++) g.lineBetween(BX * E, (BY + j * CELDA) * E, (BX + w) * E, (BY + j * CELDA) * E);
-    g.fillStyle(0x3a3a40, 1).fillRect((BX - 14) * E, (BY + h + 10) * E, (w + 28) * E, 8 * E);
-    g.fillStyle(0xe05a4f, 1).fillRect((BX - 10) * E, (BY + h + 2) * E, 10 * E, 6 * E).fillRect((BX + w) * E, (BY + h + 2) * E, 10 * E, 6 * E);
+    g.lineStyle(E, 0xffffff, 0.08);
+    for (let i = 0; i <= COLS; i++) g.lineBetween((BX + i * CELDA) * E, BY * E, (BX + i * CELDA) * E, (BY + h) * E);
+    for (let j = 0; j <= FILAS; j++) g.lineBetween(BX * E, (BY + j * CELDA) * E, (BX + w) * E, (BY + j * CELDA) * E);
     c.add(g);
-    c.add(texto(this, BX + w / 2, BY + h + 20, `Baúl ${this.baules + 1}`, { tam: 10, color: '#c9b9a6' }).setOrigin(0.5, 0));
+    c.add(texto(this, 78, 250, `Baúl ${this.baules + 1}`, { tam: 10, color: '#c9b9a6' }).setOrigin(0.5, 0));
     if (conAuto) {
-      c.x = -300 * E;
-      this.tweens.add({ targets: c, x: 0, duration: 450, ease: 'Back.easeOut' });
+      c.x = 400 * E;
+      this.tweens.add({ targets: c, x: 0, duration: 500, ease: 'Back.easeOut' });
     }
   }
 
   private dibujarPieza(m: Mueble, girado: boolean): Phaser.GameObjects.Container {
     const { w, h } = medidas(m, girado);
     const c = this.add.container(VX * E, VY * E).setDepth(25);
-    const g = this.add.graphics();
-    g.fillStyle(0xb98a56, 1).fillRoundedRect((-w * CELDA) / 2 * E + E, (-h * CELDA) / 2 * E + E, (w * CELDA - 2) * E, (h * CELDA - 2) * E, 3 * E);
-    g.lineStyle(E, 0x6b4a2a, 1).strokeRoundedRect((-w * CELDA) / 2 * E + E, (-h * CELDA) / 2 * E + E, (w * CELDA - 2) * E, (h * CELDA - 2) * E, 3 * E);
-    c.add(g);
+    if (!m.caja) {
+      const g = this.add.graphics();
+      g.fillStyle(0xb98a56, 1).fillRoundedRect((-w * CELDA) / 2 * E + E, (-h * CELDA) / 2 * E + E, (w * CELDA - 2) * E, (h * CELDA - 2) * E, 3 * E);
+      g.lineStyle(E, 0x6b4a2a, 1).strokeRoundedRect((-w * CELDA) / 2 * E + E, (-h * CELDA) / 2 * E + E, (w * CELDA - 2) * E, (h * CELDA - 2) * E, 3 * E);
+      c.add(g);
+    }
     if (this.textures.exists(m.imagen)) {
       const img = this.add.image(0, 0, m.imagen);
-      // La imagen se dibuja como el mueble sin girar y después se gira con la pieza.
-      const esc = Math.min(((m.w * CELDA - 6) * E) / img.width, ((m.h * CELDA - 6) * E) / img.height);
-      img.setScale(esc).setAngle(girado ? 90 : 0);
+      // La imagen se dibuja como el mueble sin girar y después se gira con la pieza. Las cajas llenan sus casillas.
+      const margen = m.caja ? 1 : 6;
+      const sx = ((m.w * CELDA - margen) * E) / img.width;
+      const sy = ((m.h * CELDA - margen) * E) / img.height;
+      if (m.caja) img.setScale(sx, sy);
+      else img.setScale(Math.min(sx, sy));
+      img.setAngle(girado ? 90 : 0);
       c.add(img);
     }
     c.setSize(w * CELDA * E, h * CELDA * E);
@@ -137,7 +138,7 @@ export class Mudanza extends Phaser.Scene {
     cont.setScale(0);
     this.tweens.add({ targets: cont, scale: 1, duration: 220, ease: 'Back.easeOut' });
     this.nombre?.destroy();
-    this.nombre = texto(this, VX + 4, 192, m.nombre, { tam: 10 }).setOrigin(0.5, 0).setDepth(26);
+    this.nombre = texto(this, VX, 180, m.nombre, { tam: 10 }).setOrigin(0.5, 0).setDepth(26);
   }
 
   private nombre?: Phaser.GameObjects.Text;
@@ -254,10 +255,11 @@ export class Mudanza extends Phaser.Scene {
       flotar(this, `${Math.round(f * 100)} % lleno. Viaja medio vacío.`, cx, BY + 40, false, false);
     }
     // La tapa baja, el auto se va y llega otro.
-    const tapa = this.add.rectangle((BX - 10) * E, (BY - 30) * E, (COLS * CELDA + 20) * E, 10 * E, 0x5b7fa6).setOrigin(0).setDepth(7);
-    this.tweens.add({ targets: tapa, height: (FILAS * CELDA + 30) * E, duration: 300, ease: 'Quad.easeIn' });
+    // La tapa (del mismo amarillo del auto) baja sobre el hueco.
+    const tapa = this.add.rectangle((BX - 4) * E, (BY - 8) * E, (COLS * CELDA + 8) * E, 4 * E, 0xe3a21c).setOrigin(0).setDepth(7).setStrokeStyle(E, 0x3a2412);
+    this.tweens.add({ targets: tapa, height: (FILAS * CELDA + 12) * E, duration: 300, ease: 'Quad.easeIn' });
     this.time.delayedCall(700, () => {
-      estallido(this, (BX - 10) * E, (BY + FILAS * CELDA) * E, { textura: 'fx_px', colores: [0x9a9a9a, 0x6a6a6a], cantidad: 10, velocidad: [20, 60], vida: 500 });
+      estallido(this, (AUTO_X + 150) * E, 250 * E, { textura: 'fx_px', colores: [0x9a9a9a, 0x6a6a6a], cantidad: 10, velocidad: [20, 60], vida: 500 });
       this.tweens.add({ targets: [this.capaBaul, tapa], x: `+=${400 * E}`, duration: 500, ease: 'Quad.easeIn', onComplete: () => {
         tapa.destroy();
         if (this.terminado) return;

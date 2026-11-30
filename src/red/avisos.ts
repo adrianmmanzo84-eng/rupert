@@ -42,7 +42,8 @@ export async function programarAvisos(e: Estado): Promise<void> {
     if (!preferencias().avisos || !(await conPermiso())) return;
     const ahora = Date.now();
     await LocalNotifications.schedule({
-      notifications: planDeAvisos(e, ahora).map((a) => ({ id: a.id, title: a.titulo, body: a.cuerpo, schedule: { at: new Date(a.en), allowWhileIdle: false } })),
+      // Silueta de Rupert (R045) en la barra de notificaciones, tintada del naranja del juego.
+      notifications: planDeAvisos(e, ahora).map((a) => ({ id: a.id, title: a.titulo, body: a.cuerpo, smallIcon: 'ic_stat_rupert', iconColor: '#D9A55B', schedule: { at: new Date(a.en), allowWhileIdle: false } })),
     });
   } catch {
     /* sin avisos: el juego sigue igual */

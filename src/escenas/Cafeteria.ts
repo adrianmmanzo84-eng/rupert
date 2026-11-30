@@ -7,7 +7,10 @@ import { Combo, type Marcador, aviso, flotar, montarMinijuego, ritmo, terminarMi
 
 const DURACION = 60_000;
 const MESAS = [104, 240, 376];
-const Y_MESA = 150;
+/** Base del pupitre de cada estudiante (px del mundo). */
+const Y_MESA = 186;
+/** Alto del dibujo de estudiante con su pupitre (px del mundo). */
+const ALTO_EST = 81;
 const NOMBRES: Record<Plato, string> = { cafe: 'Café', sandwich: 'Sándwich', manzana: 'Manzana', sopa: 'Sopa' };
 
 interface Mesa {
@@ -15,7 +18,11 @@ interface Mesa {
   pedido: Plato[];
   paciencia: number;
   total: number;
-  cliente: Phaser.GameObjects.Sprite | null;
+  cliente: Phaser.GameObjects.Image | null;
+  /** Cuál de los tres estudiantes está sentado. */
+  quien: number;
+  /** Hasta cuándo muestra otra cara (contento o enojado) antes de volver a esperar. */
+  caraHasta: number;
   globo: Phaser.GameObjects.Container | null;
   barra: Phaser.GameObjects.Graphics;
   /** Momento (ms del reloj) en que llega el próximo cliente si la mesa está vacía. */
@@ -26,7 +33,7 @@ interface Mesa {
  * Turno en la cafetería del instituto (R044, etapas 7 a 9): tres mesas piden de 1 a 3 cosas. Se tocan los
  * platos del mostrador para cargar la bandeja (hasta 3) y después la mesa para servir. Si la bandeja no es
  * exactamente el pedido, el cliente se queja y se vacía la bandeja. Si se le acaba la paciencia, se va.
- * Arte provisorio: los peatones de los volantes hacen de estudiantes; mesas y mostrador se dibujan por código.
+ * Arte del autor (R045): la cafetería y tres estudiantes con su pupitre, cada uno con tres caras; el mostrador se dibuja por código.
  */
 export class Cafeteria extends Phaser.Scene {
   private puntos = 0;
@@ -51,24 +58,21 @@ export class Cafeteria extends Phaser.Scene {
     this.terminado = false;
     this.bandeja = [];
     this.fin = DURACION + 1500;
-    this.marcador = montarMinijuego(this, 'Turno en la cafetería', 0.55);
+    this.marcador = montarMinijuego(this, 'Turno en la cafetería', 0.15, false);
+    // La cafetería del instituto (dibujo del autor, R045).
+    this.add.image(0, 0, 'cafeteria').setOrigin(0).setScale(E).setDepth(-5);
     this.combo = new Combo(this);
     this.dibujarSalon();
-    this.mesas = MESAS.map((x, i) => ({ x, pedido: [], paciencia: 0, total: 1, cliente: null, globo: null, barra: this.add.graphics().setDepth(22), llega: 1200 + i * 1400 }));
+    this.mesas = MESAS.map((x, i) => ({ x, pedido: [], paciencia: 0, total: 1, cliente: null, globo: null, barra: this.add.graphics().setDepth(22), llega: 1200 + i * 1400, quien: i, caraHasta: 0 }));
     this.capaBandeja = this.add.container(0, 0).setDepth(30);
     this.dibujarBandeja();
     aviso(this, 'Toca los platos para cargar la bandeja\ny después la mesa que los pidió.', 2200);
   }
 
   private dibujarSalon(): void {
-    const g = this.add.graphics().setDepth(5);
     for (const x of MESAS) {
-      g.fillStyle(0x000000, 0.3).fillEllipse(x * E, (Y_MESA + 22) * E, 84 * E, 12 * E);
-      g.fillStyle(0x7a4a2e, 1).fillRect((x - 38) * E, (Y_MESA - 4) * E, 76 * E, 10 * E);
-      g.fillStyle(0x9a6440, 1).fillRect((x - 38) * E, (Y_MESA - 6) * E, 76 * E, 4 * E);
-      g.fillStyle(0x5a3620, 1).fillRect((x - 34) * E, (Y_MESA + 6) * E, 5 * E, 16 * E).fillRect((x + 29) * E, (Y_MESA + 6) * E, 5 * E, 16 * E);
-      // Zona que se toca para servir.
-      const z = this.add.zone(x * E, (Y_MESA - 30) * E, 110 * E, 110 * E).setInteractive();
+      // Zona que se toca para servir: el estudiante con su pupitre.
+      const z = this.add.zone(x * E, (Y_MESA - ALTO_EST / 2) * E, 100 * E, (ALTO_EST + 30) * E).setInteractive();
       z.on('pointerdown', () => this.servir(MESAS.indexOf(x)));
     }
     // Mostrador abajo, con un botón por plato.
@@ -127,15 +131,16 @@ export class Cafeteria extends Phaser.Scene {
     mesa.pedido = pedidoCafeteria(this.atendidos);
     mesa.total = pacienciaMesa(mesa.pedido, ritmo());
     mesa.paciencia = mesa.total;
-    const hoja = Math.floor(Math.random() * 5);
-    const clave = `peaton${hoja}`;
-    if (this.textures.exists(clave)) {
-      const s = this.add.sprite((mesa.x + 22) * E, (Y_MESA + 6) * E, clave, 0).setOrigin(0.5, 1).setDepth(4).setScale(E * 0.95).setAlpha(0);
-      this.tweens.add({ targets: s, alpha: 1, duration: 250 });
-      mesa.cliente = s;
-    }
+    // Uno de los tres estudiantes (que no esté en otra mesa), con su pupitre.
+    const ocupados = this.mesas.filter((m) => m.cliente).map((m) => m.quien);
+    const libres = [0, 1, 2].filter((q) => !ocupados.includes(q));
+    mesa.quien = libres[Math.floor(Math.random() * libres.length)] ?? 0;
+    const s = this.add.image(mesa.x * E, Y_MESA * E, `estudiante${mesa.quien}_espera`).setOrigin(0.5, 1).setDepth(4).setAlpha(0);
+    this.tweens.add({ targets: s, alpha: 1, duration: 250 });
+    mesa.cliente = s;
+    mesa.caraHasta = 0;
     // Globo con el pedido.
-    const g = this.add.container(mesa.x * E, (Y_MESA - 62) * E).setDepth(23);
+    const g = this.add.container(mesa.x * E, (Y_MESA - ALTO_EST - 16) * E).setDepth(23);
     const fondo = this.add.graphics();
     const w = 14 + mesa.pedido.length * 22;
     fondo.fillStyle(0xf3ead8, 1).fillRoundedRect((-w / 2) * E, -14 * E, w * E, 28 * E, 6 * E);
@@ -152,9 +157,18 @@ export class Cafeteria extends Phaser.Scene {
     sonar('aviso');
   }
 
+  /** Cambia la cara del estudiante por un rato (o la deja fija si `ms` es 0). */
+  private cara(mesa: Mesa, cara: 'espera' | 'contento' | 'enojado', ms = 0): void {
+    mesa.cliente?.setTexture(`estudiante${mesa.quien}_${cara}`);
+    mesa.caraHasta = ms ? this.reloj + ms : 0;
+  }
+
   private irse(mesa: Mesa, contento: boolean): void {
     const s = mesa.cliente;
-    if (s) this.tweens.add({ targets: s, alpha: 0, x: s.x + (contento ? 30 : -30) * E, duration: 300, onComplete: () => s.destroy() });
+    if (s) {
+      s.setTexture(`estudiante${mesa.quien}_${contento ? 'contento' : 'enojado'}`);
+      this.tweens.add({ targets: s, alpha: 0, y: s.y + 6 * E, duration: 380, delay: contento ? 380 : 250, onComplete: () => s.destroy() });
+    }
     mesa.globo?.destroy();
     mesa.cliente = null;
     mesa.globo = null;
@@ -171,16 +185,17 @@ export class Cafeteria extends Phaser.Scene {
       this.puntos += pts;
       this.atendidos += 1;
       this.marcador.puntos(this.puntos);
-      flotar(this, `+${pts}`, mesa.x, Y_MESA - 70, true);
-      brillo(this, mesa.x * E, (Y_MESA - 20) * E);
-      monedasHacia(this, mesa.x * E, (Y_MESA - 20) * E, 40 * E, 20 * E, 3);
+      flotar(this, `+${pts}`, mesa.x, Y_MESA - ALTO_EST - 20, true);
+      brillo(this, mesa.x * E, (Y_MESA - 50) * E);
+      monedasHacia(this, mesa.x * E, (Y_MESA - 50) * E, 40 * E, 20 * E, 3);
       this.bandeja = [];
       this.dibujarBandeja();
       this.irse(mesa, true);
     } else {
       this.combo.error();
-      flotar(this, al(['¡Esto no pedí!', '¿Y mi café?', 'Le falta algo...', 'Esto es de otra mesa']), mesa.x, Y_MESA - 70, false);
-      polvo(this, mesa.x * E, (Y_MESA - 30) * E);
+      flotar(this, al(['¡Esto no pedí!', '¿Y mi café?', 'Le falta algo...', 'Esto es de otra mesa']), mesa.x, Y_MESA - ALTO_EST - 20, false);
+      polvo(this, mesa.x * E, (Y_MESA - 40) * E);
+      this.cara(mesa, 'enojado', 900);
       mesa.paciencia = Math.max(0.5, mesa.paciencia - mesa.total * 0.3);
       this.bandeja = [];
       this.dibujarBandeja();
@@ -199,13 +214,20 @@ export class Cafeteria extends Phaser.Scene {
       const f = Math.max(0, mesa.paciencia / mesa.total);
       const b = mesa.barra;
       b.clear();
-      b.fillStyle(0x000000, 0.6).fillRect((mesa.x - 26) * E, (Y_MESA - 44) * E, 52 * E, 5 * E);
-      b.fillStyle(f > 0.5 ? 0x7fd16b : f > 0.25 ? 0xffc24b : 0xff6b5b, 1).fillRect((mesa.x - 25) * E, (Y_MESA - 43) * E, 50 * f * E, 3 * E);
+      const yb = Y_MESA - ALTO_EST - 36;
+      b.fillStyle(0x000000, 0.6).fillRect((mesa.x - 26) * E, yb * E, 52 * E, 5 * E);
+      b.fillStyle(f > 0.5 ? 0x7fd16b : f > 0.25 ? 0xffc24b : 0xff6b5b, 1).fillRect((mesa.x - 25) * E, (yb + 1) * E, 50 * f * E, 3 * E);
+      // La cara acompaña la espera: se enoja cuando le queda poca paciencia.
+      if (!mesa.caraHasta || this.reloj >= mesa.caraHasta) {
+        const quiere = f < 0.35 ? 'enojado' : 'espera';
+        if (mesa.cliente && !mesa.cliente.texture.key.endsWith(quiere)) this.cara(mesa, quiere);
+        else mesa.caraHasta = 0;
+      }
       if (mesa.paciencia <= 0) {
         this.combo.error();
         this.puntos = Math.max(0, this.puntos - 3);
         this.marcador.puntos(this.puntos);
-        flotar(this, 'Se fue sin comer', mesa.x, Y_MESA - 70, false);
+        flotar(this, 'Se fue sin comer', mesa.x, Y_MESA - ALTO_EST - 20, false);
         this.irse(mesa, false);
       }
     }

@@ -42,6 +42,9 @@ export const OBJETOS = [
   'reloj', 'autito', 'osito', 'radio', 'auriculares', 'taza', 'patito', 'libro', 'media', 'manzana_podrida', 'pan_moho', 'cucaracha',
   'plato_sucio', 'plato_limpio', 'taza_sucia', 'taza_limpia', 'esponja', 'pila_platos',
   'heladera', 'tele', 'lampara', 'microondas', 'cafetera', 'tostadora', 'planta', 'reloj_pared', 'radiocasete',
+  // Muebles de la casa y accesorios de Rupert (R045).
+  'sillon', 'cama', 'alfombra', 'cuadro', 'estanteria', 'perro',
+  ...['gorro', 'sombrero', 'gorra', 'bufanda', 'panuelo', 'anteojos'].flatMap((a) => [`acc_${a}_f`, `acc_${a}_p`]),
 ];
 
 /** Arte propio de los minijuegos: tachos, ratones (4 colores × 4 fotogramas) y chapitas. */
@@ -56,6 +59,10 @@ export const ARTE_CHANGAS = [
   'hornillo', 'olla', 'sarten', 'tabla', ...INGREDIENTES, 'plato_arroz', 'plato_fideos', 'plato_guiso',
   ...ARREGLOS.flatMap((a) => [`${a.objeto}_rota`, `${a.objeto}_ok`]), ...HERRAMIENTAS.map((h) => `herr_${h}`),
   'volante',
+  // Arte de la fase 3 (R045): cafetería, jardín y mudanza.
+  ...[0, 1, 2].flatMap((i) => ['espera', 'contento', 'enojado'].map((c) => `estudiante${i}_${c}`)),
+  'cantero', 'brote', 'planta_media', 'planta_grande', 'flor_jardin', 'yuyo', 'regadera',
+  'baul', 'caja_chica', 'caja_alta', 'caja_media', 'caja_grande',
 ];
 
 /** Hojas de fotogramas de las changas: celdas del mismo tamaño en una fila. */
@@ -141,7 +148,7 @@ export class Carga extends Phaser.Scene {
 
   create(): void {
     const meta = this.cache.json.get('anims') as Record<string, Anim>;
-    for (const f of [...FONDOS, 'bar_cocina', 'oficina']) if (!this.textures.exists(f)) this.load.image(f, img(`fondos/${f}`));
+    for (const f of [...FONDOS, 'bar_cocina', 'oficina', 'cafeteria']) if (!this.textures.exists(f)) this.load.image(f, img(`fondos/${f}`));
     if (!this.textures.exists('callejon_frente')) this.load.image('callejon_frente', img('fondos/callejon_e0_primerplano'));
     for (const o of [...ARTE_MINIJUEGOS, ...ARTE_CHANGAS]) this.load.image(o, img(`minijuegos/${o}`));
     for (const t of TIRAS_CHANGAS) this.load.spritesheet(t.clave, img(`minijuegos/${t.clave}`), { frameWidth: t.w, frameHeight: t.h });

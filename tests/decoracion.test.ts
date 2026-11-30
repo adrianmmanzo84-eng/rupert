@@ -50,10 +50,10 @@ describe('decoración de la casa', () => {
   });
 });
 
-it('solo se venden los electrodomésticos dibujados para la casa', () => {
+it('solo se venden objetos dibujados para la casa (electrodomésticos y, desde R045, muebles)', () => {
   const ids = DECORACIONES.map((d) => d.id);
   for (const viejo of ['radio', 'osito', 'flores', 'patito', 'libros']) expect(ids).not.toContain(viejo);
   expect(paraHueco('rincon_der', () => false)).toEqual([]);
   expect(paraHueco('rincon_der').map((d) => d.id)).toEqual(['heladera']);
-  expect(paraHueco('rincon_izq').map((d) => d.id)).toEqual(['lampara']);
+  expect(paraHueco('rincon_izq').map((d) => d.id)).toEqual(['lampara', 'estanteria']);
 });

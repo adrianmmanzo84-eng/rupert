@@ -16,11 +16,56 @@ import { LUGARES, MINIJUEGOS, catalogo, estadoMinijuego, lugarDeEtapa, recuerdos
 import { type Ducha, type Escenario, VISITAS, type Zona, duchaDe, escenarioDeEtapa, escenarioPorId, fondoDeEtapa, rectDucha, zonaCaja, zonaDucha } from '../core/lugares';
 import { brillo, estallido } from '../ui/efectos';
 import { type Hueco, decoracion, paraHueco, ponerDecoracion, quitarDecoracion } from '../core/decoracion';
+import { CABEZA, ETAPA_ROPA, type LugarRopa, PRENDAS, lugarPrenda, ponerPrenda, prenda, sacarPrenda } from '../core/ropa';
 import { ETAPAS_CON_SPRITES, cuandoCargado } from './Arranque';
 
 type Suelo = Escenario['suelo'];
 
 const VELOCIDAD = 70; // píxeles del mundo por segundo
+
+/** Lo más alto del dibujo y el centro de la cabeza en cada cuadro de Rupert (R045), medidos una sola vez. */
+const anclas = new Map<string, { top: number; cx: number } | null>();
+const pixeles = new Map<string, Uint8ClampedArray | null>();
+
+function anclaCuadro(esc: Phaser.Scene, f: Phaser.Textures.Frame): { top: number; cx: number } | null {
+  const id = `${f.texture.key}:${f.name}`;
+  if (anclas.has(id)) return anclas.get(id)!;
+  const src = f.source.image as HTMLImageElement | HTMLCanvasElement;
+  const ancho = f.source.width;
+  let datos = pixeles.get(f.texture.key);
+  if (datos === undefined) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = ancho;
+      c.height = f.source.height;
+      const ctx = c.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(src, 0, 0);
+      datos = ctx.getImageData(0, 0, ancho, f.source.height).data;
+    } catch {
+      datos = null;
+    }
+    pixeles.set(f.texture.key, datos);
+  }
+  let r: { top: number; cx: number } | null = null;
+  if (datos) {
+    let top = -1;
+    for (let y = 0; y < f.cutHeight && top < 0; y++) {
+      for (let x = 0; x < f.cutWidth; x++) if (datos[((f.cutY + y) * ancho + f.cutX + x) * 4 + 3] > 128) { top = y; break; }
+    }
+    if (top >= 0) {
+      // Centro de la cabeza: promedio de los píxeles de las 10 filas de arriba.
+      let suma = 0;
+      let n = 0;
+      for (let y = top; y < Math.min(f.cutHeight, top + 10); y++) {
+        for (let x = 0; x < f.cutWidth; x++) if (datos[((f.cutY + y) * ancho + f.cutX + x) * 4 + 3] > 128) { suma += x; n += 1; }
+      }
+      r = { top, cx: n ? suma / n : f.cutWidth / 2 };
+    }
+  }
+  anclas.set(id, r);
+  void esc;
+  return r;
+}
 
 class Rupert {
   spr: Phaser.GameObjects.Sprite;
@@ -35,6 +80,8 @@ class Rupert {
   private respiro = 0;
   /** Dónde está acostado durante la siesta (solo si hay dibujo de Rupert durmiendo). */
   private acostado: { x: number; y: number } | null = null;
+  /** Ropa puesta (R045), dibujada sobre Rupert en cada cuadro. */
+  private ropa = new Map<LugarRopa, { id: string; img: Phaser.GameObjects.Image }>();
 
   constructor(private esc: Phaser.Scene, x: number, y: number, private suelo: Suelo, private tam = 1) {
     this.x = x;
@@ -147,7 +194,56 @@ class Rupert {
     });
   }
 
+  /** Crea o saca las imágenes de la ropa puesta (R045). */
+  vestir(): void {
+    const e = juego.e;
+    for (const lugar of ['cabeza', 'cara', 'cuello'] as LugarRopa[]) {
+      const id = this.etapa >= ETAPA_ROPA ? e.puesto[lugar] : undefined;
+      const ya = this.ropa.get(lugar);
+      if (ya && ya.id === id) continue;
+      ya?.img.destroy();
+      this.ropa.delete(lugar);
+      if (id && prenda(id) && this.esc.textures.exists(`acc_${id}_f`)) this.ropa.set(lugar, { id, img: this.esc.add.image(0, 0, `acc_${id}_f`) });
+    }
+    this.acomodarRopa();
+  }
+
+  /**
+   * Pone cada prenda sobre la cabeza del cuadro que se está mostrando: busca lo más alto del dibujo (así sigue
+   * el vaivén al caminar) y usa las medidas de la cabeza de cada etapa. De perfil usa el dibujo de perfil; de
+   * espaldas solo se ve lo de la cabeza y el cuello; durmiendo o duchándose, nada.
+   */
+  private acomodarRopa(): void {
+    if (!this.ropa.size) return;
+    const spr = this.spr;
+    const clave = spr.texture.key;
+    const ancla = anclaCuadro(this.esc, spr.frame);
+    const oculto = !ancla || !spr.visible || spr.alpha < 0.05 || !!this.acostado || /dormir|lavarse/.test(clave);
+    const perfil = /perfil|_34/.test(clave);
+    const espalda = /espalda/.test(clave);
+    const cab = CABEZA[Number(/^e(\d+)_/.exec(clave)?.[1] ?? this.etapa)] ?? CABEZA[9];
+    for (const [lugar, { id, img }] of this.ropa) {
+      if (oculto || (espalda && lugar === 'cara') || !ancla) {
+        img.setVisible(false);
+        continue;
+      }
+      const lp = lugarPrenda(lugar, cab, id);
+      const vista = perfil && this.esc.textures.exists(`acc_${id}_p`) ? 'p' : 'f';
+      if (img.texture.key !== `acc_${id}_${vista}`) img.setTexture(`acc_${id}_${vista}`);
+      const sx = Math.abs(spr.scaleX);
+      const dir = spr.flipX ? -1 : 1;
+      // De perfil, la prenda se corre un poco hacia adelante (la cara mira hacia allá).
+      const adelante = vista === 'p' ? cab.ancho * 0.1 : 0;
+      img.setVisible(true).setAlpha(spr.alpha).setFlipX(spr.flipX && vista === 'p')
+        .setOrigin(0.5, lp.origenY)
+        .setScale((lp.ancho * sx) / img.width)
+        .setPosition(spr.x + (ancla.cx - spr.frame.width / 2 + adelante) * sx * dir, spr.y - (spr.frame.height - ancla.top - lp.y) * spr.scaleY)
+        .setDepth(spr.depth + 0.1);
+    }
+  }
+
   update(dt: number): void {
+    this.acomodarRopa();
     this.respiro += dt;
     if (this.acostado) {
       // Dormido respira más lento y un poco más hondo.
@@ -267,6 +363,7 @@ export class Hogar extends Phaser.Scene {
     }
     this.rupert = new Rupert(this, this.esc.inicio.x, this.esc.inicio.y, this.esc.suelo, this.esc.escala ?? 1);
     this.rupert.etapa = e.etapa;
+    this.rupert.vestir();
     this.rupert.reposo();
     this.crearRecogibles();
     this.dibujarDecoracion();
@@ -393,7 +490,7 @@ export class Hogar extends Phaser.Scene {
         return;
       }
     }
-    const h = this.esc.huecos?.find((hh) => Math.abs(x - hh.x) <= hh.ancho / 2 && y >= hh.y - 34 && y <= hh.y + 6);
+    const h = this.esc.huecos?.find((hh) => Math.abs(x - hh.x) <= hh.ancho / 2 && y >= hh.y - (hh.toque ?? 34) && y <= hh.y + 6);
     if (h) {
       this.menuHueco(h, x, y);
       return;
@@ -413,6 +510,7 @@ export class Hogar extends Phaser.Scene {
       [usarPropio ? 'Decorar' : 'Usar', usarPropio ?? (() => this.usarLugar(zona))],
     ];
     if (!zona) verbos.push(['Hablar', () => this.hablar()]);
+    if (!zona && juego.e.etapa >= ETAPA_ROPA) verbos.push(['Ropa', () => this.panelRopa()]);
     const w = verbos.length * 48 + 8;
     const mx = Phaser.Math.Clamp(x - w / 2, 4, ANCHO - w - 4);
     const my = Phaser.Math.Clamp(y - 34, 28, ALTO - 44);
@@ -702,6 +800,41 @@ export class Hogar extends Phaser.Scene {
     vibrar('suave');
     this.time.delayedCall(600, () => this.decir(h.texto));
     this.refrescarHud();
+  }
+
+  /** Ropa de Rupert (R045): comprar, ponerse y sacarse accesorios. Uno por lugar (cabeza, cara, cuello). */
+  private panelRopa(): void {
+    this.cerrarMenu();
+    const e = juego.e;
+    const cerrar = panel(
+      this,
+      `Ropa · tienes ${e.monedas} monedas`,
+      PRENDAS.map((p) => {
+        const tiene = e.ropa.includes(p.id);
+        const puesta = e.puesto[p.lugar] === p.id;
+        return {
+          icono: `acc_${p.id}_f`,
+          titulo: p.nombre + (puesta ? ' (puesta)' : ''),
+          detalle: tiene ? 'Ya es tuya: ponértela es gratis' : `${p.precio} monedas`,
+          accion: puesta ? 'Sacar' : tiene ? 'Poner' : 'Comprar',
+          activa: puesta || tiene || e.monedas >= p.precio,
+          alPulsar: () => {
+            if (puesta) sacarPrenda(e, p.lugar);
+            else if (ponerPrenda(e, p.id) !== 'puesta') return;
+            cerrar();
+            this.cambio();
+            this.rupert.vestir();
+            if (!puesta) {
+              sonar('festejo');
+              this.decir(p.frase);
+            } else this.decir('Me la saco. A veces menos es más. Y a veces menos es simplemente menos.');
+          },
+        };
+      }),
+      undefined,
+      () => (this.panelAbierto = false),
+    );
+    this.abrir();
   }
 
   /** Misiones del día (R043): progreso, premio y botón para cobrar. */
@@ -1114,11 +1247,15 @@ export class Hogar extends Phaser.Scene {
       const d = decoracion(juego.e.casa[h.id] ?? '');
       // Un objeto que quedó en un hueco donde ya no va (partidas viejas) vuelve a guardarse.
       if (!d || !d.donde.includes(h.tipo)) continue;
-      const img = this.add.image(h.x * E, h.y * E, d.imagen).setOrigin(0.5, 1).setDepth(h.tipo.startsWith('rincon') ? h.y : -4);
+      // Lo que está en el suelo se ordena con Rupert (puede pasar por delante o por detrás); la alfombra va abajo de todo.
+      const enSuelo = h.tipo.startsWith('rincon') || h.tipo === 'suelo' || h.tipo === 'mascota';
+      const img = this.add.image(h.x * E, h.y * E, d.imagen).setOrigin(0.5, 1).setDepth(enSuelo ? h.y : h.tipo === 'alfombra' ? -3 : -4);
       // Cada objeto tiene su alto real en la escena; se achica si no entra en el hueco.
       const escala = Math.min(d.alto, h.alto) / img.height;
       const final = Math.min(escala, h.ancho / img.width);
       img.setScale(E * final);
+      // El perro respira y mueve la cola (se estira apenas).
+      if (d.id === 'perro') this.tweens.add({ targets: img, scaleY: img.scaleY * 1.03, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.decoracionDibujada.push(img);
     }
   }
@@ -1134,7 +1271,7 @@ export class Hogar extends Phaser.Scene {
       y1: h.y + 6,
       px: Phaser.Math.Clamp(h.x, this.esc.suelo.x0, this.esc.suelo.x1),
       py: this.esc.suelo.y0 + 10,
-      mirar: [puesto ? `${puesto.nombre}. Queda perfecto ahí. Tengo ojo de decorador. Y de nada más.` : `${h.nombre}: está vacío. Igual que mi billetera, pero esto tiene arreglo.`],
+      mirar: [puesto?.id === 'perro' ? 'Mi perro. Se llama Contenedor, en honor a mis raíces. Él no lo sabe. Mejor así.' : puesto?.id === 'sillon' ? '¡El sillón! Lo soñé durante años en un cartón. Es igual de cómodo que el sueño, pero sin frío.' : puesto ? `${puesto.nombre}. Queda perfecto ahí. Tengo ojo de decorador. Y de nada más.` : `${h.nombre}: está vacío. Igual que mi billetera, pero esto tiene arreglo.`],
       usar: { tipo: 'texto', lineas: [''] },
     };
     this.abrirMenu(zona, x, y, () => this.panelDecorar(h));
@@ -1242,6 +1379,7 @@ export class Hogar extends Phaser.Scene {
   private subirEtapa(): void {
     const e = juego.e;
     this.rupert.etapa = e.etapa;
+    this.rupert.vestir();
     this.cameras.main.flash(600, 255, 230, 160);
     sonar('meta');
     vibrar('logro');

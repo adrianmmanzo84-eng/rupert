@@ -5,7 +5,7 @@
 import type { Estado } from './estado';
 
 /** Cada rincón del suelo tiene su mueble fijo: la lámpara a la izquierda y la heladera a la derecha. */
-export type TipoHueco = 'estante' | 'mesada' | 'mesa' | 'rincon_izq' | 'rincon_der';
+export type TipoHueco = 'estante' | 'mesada' | 'mesa' | 'rincon_izq' | 'rincon_der' | 'suelo' | 'pared' | 'alfombra' | 'mascota';
 
 export interface Hueco {
   id: string;
@@ -17,6 +17,8 @@ export interface Hueco {
   /** Ancho y alto disponibles (px del mundo): el objeto se achica si no entra. */
   ancho: number;
   alto: number;
+  /** Alto de la zona que se toca sobre la base (34 si falta). La alfombra usa una franja fina para no tapar el suelo. */
+  toque?: number;
 }
 
 export interface Decoracion {
@@ -45,6 +47,13 @@ export const DECORACIONES: Decoracion[] = [
   { id: 'planta', nombre: 'Planta', imagen: 'planta', precio: 60, donde: ['mesa'], alto: 22 },
   { id: 'reloj_pared', nombre: 'Reloj', imagen: 'reloj_pared', precio: 80, donde: ['estante'], alto: 20 },
   { id: 'radiocasete', nombre: 'Radiocasete', imagen: 'radiocasete', precio: 110, donde: ['estante', 'mesada'], alto: 20 },
+  // Muebles dibujados por el autor (R045).
+  { id: 'sillon', nombre: 'Sillón', imagen: 'sillon', precio: 350, donde: ['suelo'], alto: 62 },
+  { id: 'cama', nombre: 'Cama', imagen: 'cama', precio: 400, donde: ['suelo'], alto: 84 },
+  { id: 'estanteria', nombre: 'Estantería con libros', imagen: 'estanteria', precio: 220, donde: ['suelo', 'rincon_izq'], alto: 76 },
+  { id: 'alfombra', nombre: 'Alfombra', imagen: 'alfombra', precio: 140, donde: ['alfombra'], alto: 58 },
+  { id: 'cuadro', nombre: 'Cuadro del campo', imagen: 'cuadro', precio: 160, donde: ['pared'], alto: 38 },
+  { id: 'perro', nombre: 'Perro (adoptado)', imagen: 'perro', precio: 100, donde: ['mascota', 'suelo'], alto: 38 },
 ];
 
 export function decoracion(id: string): Decoracion | undefined {

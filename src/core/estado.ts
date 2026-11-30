@@ -112,6 +112,9 @@ export interface Estado {
   avisosPreguntado: boolean;
   /** Consejos en contexto ya vistos (R042). */
   consejos: string[];
+  /** Ropa comprada y puesta (R045). */
+  ropa: string[];
+  puesto: Partial<Record<'cabeza' | 'cara' | 'cuello', string>>;
   /** Veces que se jugó cada changa (por nombre de escena), R044. */
   jugadas: Record<string, number>;
   /** Mejor puntaje en cada changa (por nombre de escena), R041. */
@@ -180,6 +183,8 @@ export function nuevoEstado(ahora: number): Estado {
     gracia: '',
     avisosPreguntado: false,
     consejos: [],
+    ropa: [],
+    puesto: {},
     jugadas: {},
     records: {},
   };
@@ -242,6 +247,11 @@ export function normalizar(dato: unknown, ahora: number): Estado {
     consejos: Array.isArray(d.consejos)
       ? d.consejos.filter((x) => typeof x === 'string')
       : d.tutorial === false ? [] : [...CONSEJOS],
+    ropa: Array.isArray(d.ropa) ? d.ropa.filter((x) => typeof x === 'string') : [],
+    puesto:
+      d.puesto && typeof d.puesto === 'object'
+        ? Object.fromEntries(Object.entries(d.puesto).filter(([k, v]) => ['cabeza', 'cara', 'cuello'].includes(k) && typeof v === 'string' && Array.isArray(d.ropa) && d.ropa.includes(v)))
+        : {},
     jugadas:
       d.jugadas && typeof d.jugadas === 'object'
         ? Object.fromEntries(Object.entries(d.jugadas).filter(([k, v]) => typeof k === 'string' && typeof v === 'number' && Number.isFinite(v) && v > 0).map(([k, v]) => [k, Math.floor(v as number)]))

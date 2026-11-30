@@ -9,6 +9,8 @@ const DURACION = 50_000;
 const CANTEROS = [62, 138, 214, 290, 366, 432].map((x, i) => ({ x, y: i % 2 ? 214 : 236 }));
 /** Segundos que espera cada problema antes de hacer daño. */
 const ESPERA = 4.2;
+/** Los dibujos del jardín, un poco más grandes que en la hoja para que se lean en el teléfono. */
+const ESCALA = 1.35;
 
 type Problema = 'sed' | 'yuyo' | 'paloma' | null;
 
@@ -27,7 +29,7 @@ interface Cantero {
  * Cuidar el jardín (R044, etapa 9): en cada cantero aparecen problemas. Tocar el cantero los resuelve:
  * regar si tiene sed (la planta crece y a la tercera florece), arrancar el yuyo o espantar la paloma. Si un
  * problema se deja, hace daño: la planta se marchita o la paloma se come el brote.
- * Arte provisorio: la planta y la flor del juego, la paloma, y el yuyo y la gota dibujados por código.
+ * Arte del autor (R045): canteros, brote, planta mediana y grande, flor, yuyo y regadera; la gota se dibuja por código.
  */
 export class Jardin extends Phaser.Scene {
   private puntos = 0;
@@ -55,11 +57,10 @@ export class Jardin extends Phaser.Scene {
     // El jardín de la casa propia, con los canteros de tierra encima.
     this.add.image(0, 0, 'casa').setOrigin(0).setScale(E).setDepth(-5);
     this.combo = new Combo(this);
-    const g = this.add.graphics().setDepth(1);
     this.canteros = CANTEROS.map(({ x, y }) => {
-      g.fillStyle(0x3a2416, 1).fillEllipse(x * E, (y + 2) * E, 56 * E, 16 * E);
-      g.fillStyle(0x5a3a22, 1).fillEllipse(x * E, y * E, 50 * E, 12 * E);
-      const planta = this.add.image(x * E, y * E, 'planta').setOrigin(0.5, 0.95).setDepth(y);
+      // Cantero de madera con tierra (dibujo del autor, R045); la planta crece desde el medio.
+      this.add.image(x * E, (y + 8) * E, 'cantero').setOrigin(0.5, 1).setDepth(y - 1).setScale(ESCALA);
+      const planta = this.add.image(x * E, (y - 2) * E, 'brote').setOrigin(0.5, 1).setDepth(y);
       const c: Cantero = { x, y, crece: 0, problema: null, desde: 0, planta, marca: null };
       this.dibujarPlanta(c);
       const z = this.add.zone(x * E, (y - 22) * E, 70 * E, 70 * E).setInteractive().setDepth(300);
@@ -69,11 +70,9 @@ export class Jardin extends Phaser.Scene {
     aviso(this, 'Toca cada cantero para regarlo, sacar el yuyo\no espantar la paloma. Mi primer jardín. Mi primer enemigo.', 2400);
   }
 
+  /** Brote, planta mediana, planta grande y flor (dibujos del autor, ya a escala de pantalla). */
   private dibujarPlanta(c: Cantero): void {
-    const flor = c.crece >= 3;
-    c.planta.setTexture(flor && this.textures.exists('flor') ? 'flor' : 'planta');
-    const alto = flor ? 40 : 14 + c.crece * 8;
-    c.planta.setScale((alto * E) / c.planta.height);
+    c.planta.setTexture(['brote', 'planta_media', 'planta_grande', 'flor_jardin'][Math.min(3, c.crece)]).setScale(ESCALA);
     c.planta.clearTint();
   }
 
@@ -93,10 +92,9 @@ export class Jardin extends Phaser.Scene {
       m.add(g);
       c.planta.setTint(0xc9b46a);
     } else if (c.problema === 'yuyo') {
-      const g = this.add.graphics();
-      for (let k = -3; k <= 3; k++) g.fillStyle(k % 2 ? 0x4f8a2f : 0x6aa83a, 1).fillTriangle((k * 4 - 3) * E, 38 * E, (k * 4 + 3) * E, 38 * E, (k * 5) * E, (18 + Math.abs(k) * 3) * E);
-      m.add(g);
-      m.y = (c.y - 36) * E;
+      // El yuyo crece al costado de la planta.
+      m.add(this.add.image(16 * E, 50 * E, 'yuyo').setOrigin(0.5, 1).setScale(0.75));
+      m.y = (c.y - 48) * E;
     } else {
       const p = this.add.image(18 * E, 34 * E, 'paloma').setOrigin(0.5, 1);
       p.setScale((22 * E) / p.height);
@@ -127,7 +125,10 @@ export class Jardin extends Phaser.Scene {
     if (c.problema === 'sed') {
       c.crece = Math.min(3, c.crece + 1);
       this.dibujarPlanta(c);
-      salpicadura(this, x, y);
+      // La regadera aparece, se inclina y riega.
+      const reg = this.add.image(x + 22 * E, y - 26 * E, 'regadera').setDepth(600).setScale(0.8).setAngle(10);
+      this.tweens.add({ targets: reg, angle: -35, duration: 220, yoyo: true, hold: 260, onComplete: () => reg.destroy() });
+      this.time.delayedCall(200, () => salpicadura(this, x - 4 * E, y - 4 * E));
       sonar('agua');
       if (c.crece === 3) {
         this.flores += 1;

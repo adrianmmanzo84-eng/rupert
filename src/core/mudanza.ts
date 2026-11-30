@@ -11,12 +11,16 @@ export interface Mueble {
   /** Casillas que ocupa (ancho × alto) sin girar. */
   w: number;
   h: number;
+  /** Es una caja de mudanza: se dibuja ocupando sus casillas, sin el cartón de fondo. */
+  caja?: boolean;
 }
 
 /** Lo que hay para cargar. Las imágenes ya existen en el juego (electrodomésticos, cajas y objetos). */
 export const MUEBLES: Mueble[] = [
-  { id: 'caja', nombre: 'Caja', imagen: 'caja', w: 1, h: 1 },
-  { id: 'carton', nombre: 'Cajas de cartón', imagen: 'carton', w: 2, h: 1 },
+  { id: 'caja_chica', nombre: 'Caja chica', imagen: 'caja_chica', w: 1, h: 1, caja: true },
+  { id: 'caja_alta', nombre: 'Caja alta', imagen: 'caja_alta', w: 1, h: 2, caja: true },
+  { id: 'caja_media', nombre: 'Caja mediana', imagen: 'caja_media', w: 3, h: 2, caja: true },
+  { id: 'caja_grande', nombre: 'Caja grande («frágil», dice)', imagen: 'caja_grande', w: 4, h: 2, caja: true },
   { id: 'tele', nombre: 'Televisor', imagen: 'tele', w: 2, h: 2 },
   { id: 'microondas', nombre: 'Microondas', imagen: 'microondas', w: 2, h: 1 },
   { id: 'lampara', nombre: 'Lámpara de pie', imagen: 'lampara', w: 1, h: 3 },

@@ -415,3 +415,31 @@ El autor pidió avanzar con todo lo propuesto en la revisión y agregó que las 
 - **Partida:** `jugadas` cuenta cuántas veces se jugó cada changa.
 - **Pendiente de arte:** la ropa de Rupert y los muebles nuevos de la casa (sillón, cama, alfombra...). Los objetos de los minijuegos ya se habían descartado como decoración (R014), así que esto espera los dibujos.
 - Versión 0.30.0.
+
+## R045 — 2026-11-30 · Arte del autor para la fase 3: cafetería, jardín, mudanza, muebles, ropa e ícono de avisos
+El autor entregó siete hojas (`arte/fuentes/fase3/`). `scripts/arte/fase3_arte.py` las recorta y las deja a escala; las imágenes se convierten a WebP al compilar.
+- **Cafetería:** el fondo nuevo (`fondos/cafeteria`) y tres estudiantes con su pupitre, cada uno con tres caras (espera, contento, enojado).
+  - Reemplazan a los peatones y a las mesas dibujadas por código. La cara acompaña la espera: se enoja con poca paciencia, se pone contenta al recibir lo que pidió y se enoja un momento si se le sirve mal.
+  - No se repite el mismo estudiante en dos mesas a la vez.
+- **Jardín:** cantero de madera, brote, planta mediana, planta grande, flor, yuyo y regadera.
+  - La planta va de brote a planta grande y de ahí a flor.
+  - Al regar aparece la regadera, que se inclina y salpica.
+  - Se ven un 35 % más grandes que en la hoja, para que se lean en el teléfono.
+- **Mudanza:**
+  - El auto amarillo con el baúl abierto es ahora el baúl. La grilla pasó a 10 × 4 casillas de 22 px, que es la forma del hueco del dibujo.
+  - Las cuatro cajas nuevas (chica 1 × 1, alta 1 × 2, mediana 3 × 2, grande 4 × 2) reemplazan a la caja y al cartón, y ocupan sus casillas sin el fondo de cartón.
+  - La tapa se cierra en amarillo y el auto se va por la derecha.
+- **Muebles de la casa** (decoración):
+  - sillón (350 monedas), cama (400) o estantería (220), contra la pared izquierda; la estantería también va en el rincón de la lámpara;
+  - cuadro (160) en la pared de arriba;
+  - alfombra (140) en el piso, con una franja fina para tocarla y que no tape el suelo;
+  - perro adoptado (100) en su rincón; respira y tiene frase propia: «se llama Contenedor».
+  Hay cuatro huecos nuevos: `mueble`, `pared`, `alfombra` y `perro`. Lo que está en el suelo se ordena con Rupert, así que él puede pasar por delante o por detrás.
+- **Ropa de Rupert** (`src/core/ropa.ts`): gorro (80), gorra (90), sombrero (150), anteojos (120), bufanda (70) y pañuelo (60). Va una prenda por lugar (cabeza, cara y cuello).
+  - Se compra y se pone desde el verbo «Ropa» al tocar a Rupert. Ponerse una ya comprada es gratis.
+  - Está a la venta desde la etapa 3, cuando Rupert estrena ropa; antes tiene el pelo largo y la cabeza no se puede medir bien.
+  - En cada cuadro se busca lo más alto del dibujo, así la prenda sigue el vaivén al caminar. Se usan las medidas de cabeza de cada etapa (`CABEZA`).
+  - De perfil se usa el dibujo de perfil, espejado cuando camina a la izquierda. De espaldas no se ven los anteojos, y durmiendo o lavándose no se ve nada.
+  - Por ahora solo se ve en el hogar.
+- **Ícono de los avisos:** la silueta del autor en `drawable-*dpi/ic_stat_rupert.png`, de 24 a 96 px. Los avisos lo usan, tintado de naranja.
+- Versión 0.31.0.
