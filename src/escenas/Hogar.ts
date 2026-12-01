@@ -815,12 +815,12 @@ export class Hogar extends Phaser.Scene {
         return {
           icono: `acc_${p.id}_f`,
           titulo: p.nombre + (puesta ? ' (puesta)' : ''),
-          detalle: tiene ? 'Ya es tuya: ponértela es gratis' : `${p.precio} monedas`,
-          accion: puesta ? 'Sacar' : tiene ? 'Poner' : 'Comprar',
-          activa: puesta || tiene || e.monedas >= p.precio,
+          detalle: tiene ? 'Ya es tuya: ponértela es gratis' : MODO_PRUEBAS ? 'Gratis en el modo pruebas' : `${p.precio} monedas`,
+          accion: puesta ? 'Sacar' : tiene || MODO_PRUEBAS ? 'Poner' : 'Comprar',
+          activa: puesta || tiene || MODO_PRUEBAS || e.monedas >= p.precio,
           alPulsar: () => {
             if (puesta) sacarPrenda(e, p.lugar);
-            else if (ponerPrenda(e, p.id) !== 'puesta') return;
+            else if (ponerPrenda(e, p.id, MODO_PRUEBAS) !== 'puesta') return;
             cerrar();
             this.cambio();
             this.rupert.vestir();

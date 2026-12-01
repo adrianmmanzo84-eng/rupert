@@ -110,3 +110,25 @@ describe('arte de la fase 3: ropa, muebles y cajas (R045)', () => {
     for (const m of MUEBLES) expect(Math.max(m.w, m.h)).toBeLessThanOrEqual(4);
   });
 });
+
+describe('cómo se juega (R046)', () => {
+  it('cada changa tiene sus instrucciones, de 2 a 4 pasos', async () => {
+    const { COMO_SE_JUEGA } = await import('../src/core/minijuegos');
+    for (const m of MINIJUEGOS.filter((x) => x.escena)) {
+      const pasos = COMO_SE_JUEGA[m.escena!];
+      expect(pasos, m.escena).toBeDefined();
+      expect(pasos.length).toBeGreaterThanOrEqual(2);
+      expect(pasos.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('en el modo pruebas la ropa es gratis', async () => {
+    const { ponerPrenda } = await import('../src/core/ropa');
+    const { nuevoEstado } = await import('../src/core/estado');
+    const e = nuevoEstado(0);
+    e.monedas = 0;
+    expect(ponerPrenda(e, 'sombrero')).toBe('sin-monedas');
+    expect(ponerPrenda(e, 'sombrero', true)).toBe('puesta');
+    expect(e.monedas).toBe(0);
+  });
+});

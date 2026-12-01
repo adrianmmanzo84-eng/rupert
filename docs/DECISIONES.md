@@ -443,3 +443,16 @@ El autor entregó siete hojas (`arte/fuentes/fase3/`). `scripts/arte/fase3_arte.
   - Por ahora solo se ve en el hogar.
 - **Ícono de los avisos:** la silueta del autor en `drawable-*dpi/ic_stat_rupert.png`, de 24 a 96 px. Los avisos lo usan, tintado de naranja.
 - Versión 0.31.0.
+
+## R046 — 2026-12-01 · Cómo se juega al empezar cada changa, bandeja más grande y ropa gratis en pruebas
+El autor pidió explicar cómo se juega al principio de cada changa, agrandar lo que se carga en la bandeja de la cafetería y poder ver la ropa en Rupert sin pagarla.
+- **Cómo se juega:** al empezar cualquier changa se abre la escena `Instrucciones` (textos en `COMO_SE_JUEGA` de `minijuegos.ts`, de 2 a 4 pasos numerados por changa) con el récord si ya hay uno.
+  - La changa queda congelada (reloj, animaciones, todo) y se ve detrás, sin el fundido de entrada.
+  - Arranca con «¡A jugar!», tocando en cualquier lado, Enter o espacio. Hay un instante de espera para que el mismo toque que abrió la changa no la arranque de golpe.
+  - Se muestra siempre, no solo la primera vez.
+  - El aviso corto que cada changa mostraba al empezar ya no aparece (`aviso` lo saltea mientras la changa arranca), porque repetía lo mismo y tapaba el juego. Los avisos de durante la partida siguen.
+- **Cafetería:**
+  - La bandeja es más grande y lo cargado se ve a 30 px de mundo (antes 22), casi como en el mostrador. El último que se carga rebota.
+  - Los globos de pedido también son más grandes (22 px).
+- **Ropa gratis en el modo pruebas:** con `?pruebas` toda la ropa se pone sin pagar, para ver cómo le queda a Rupert. En el juego normal mantiene sus precios.
+- Versión 0.32.0.

@@ -33,12 +33,14 @@ export function prenda(id: string): Prenda | undefined {
 }
 
 /** Compra (si no la tiene) y se pone una prenda; saca la que había en ese lugar. */
-export function ponerPrenda(e: Estado, id: string): 'puesta' | 'sin-monedas' | 'no-existe' {
+/** `gratis`: en el modo pruebas (R046) la ropa no cuesta nada, para ver cómo le queda a Rupert. */
+export function ponerPrenda(e: Estado, id: string, gratis = false): 'puesta' | 'sin-monedas' | 'no-existe' {
   const p = prenda(id);
   if (!p) return 'no-existe';
   if (!e.ropa.includes(id)) {
-    if (e.monedas < p.precio) return 'sin-monedas';
-    e.monedas -= p.precio;
+    const precio = gratis ? 0 : p.precio;
+    if (e.monedas < precio) return 'sin-monedas';
+    e.monedas -= precio;
     e.ropa.push(id);
   }
   e.puesto[p.lugar] = id;

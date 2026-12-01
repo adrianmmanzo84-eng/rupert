@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COMO_SE_JUEGA } from '../core/minijuegos';
 import { musica, sonar } from '../audio/sonido';
 import { vibrar } from '../audio/vibrar';
 import { anotarRecord, multiplicador, pagarMinijuego } from '../core/estado';
@@ -37,6 +38,18 @@ export function montarMinijuego(esc: Phaser.Scene, titulo: string, oscuro = 0.45
   esc.data.set('botonPausa', pausa.cont);
   // Entrada suave a la changa, con su música (R042).
   musica('changa');
+  // Cómo se juega (R046): al terminar de armarse, la changa se congela debajo de las instrucciones.
+  // El aviso corto del principio ya no hace falta (lo explican las instrucciones): `arrancando` lo saltea.
+  if (COMO_SE_JUEGA[esc.scene.key]) {
+    esc.data.set('arrancando', true);
+    esc.events.once(Phaser.Scenes.Events.CREATE, () => {
+      esc.data.set('arrancando', false);
+      // Sin el fundido de entrada, así la changa se ve detrás del cartel.
+      esc.cameras.main.resetFX();
+      esc.scene.launch('Instrucciones', { de: esc.scene.key });
+      esc.scene.pause();
+    });
+  }
   esc.cameras.main.fadeIn(260, 11, 8, 18);
   texturasFx(esc);
   // Marcador que cuenta hasta el valor nuevo, late y se colorea según suba o baje (R028).
@@ -80,6 +93,7 @@ export function montarMinijuego(esc: Phaser.Scene, titulo: string, oscuro = 0.45
 
 /** Aviso grande al empezar, que desaparece solo. */
 export function aviso(esc: Phaser.Scene, s: string, ms = 1600): void {
+  if (esc.data.get('arrancando')) return;
   sonar('aviso');
   const t = texto(esc, ANCHO / 2, ALTO / 2, s, { tam: 16, alinear: 'center', ancho: 360 }).setOrigin(0.5).setDepth(60);
   t.setScale(0.6).setAlpha(0);

@@ -29,6 +29,7 @@ import { Epilogo } from './escenas/Epilogo';
 import { Mudanza } from './escenas/Mudanza';
 import { Cafeteria } from './escenas/Cafeteria';
 import { Jardin } from './escenas/Jardin';
+import { Instrucciones } from './escenas/Instrucciones';
 import { alCompletarMision, guardarPartida, juego } from './juego';
 import { cartelito } from './ui/ui';
 import { sonar } from './audio/sonido';
@@ -52,7 +53,7 @@ async function iniciar(): Promise<void> {
     pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 2 },
-    scene: [Arranque, Carga, Titulo, Fondo, Hogar, Basura, Reciclaje, Collares, Ratones, Platos, Reparto, Visita, Epilogo, Examenes, Entrevista, Volantes, Arreglos, Cocina, Plomeria, Electricidad, Almacen, Escalada, Mudanza, Cafeteria, Jardin, Pausa],
+    scene: [Arranque, Carga, Titulo, Fondo, Hogar, Basura, Reciclaje, Collares, Ratones, Platos, Reparto, Visita, Epilogo, Examenes, Entrevista, Volantes, Arreglos, Cocina, Plomeria, Electricidad, Almacen, Escalada, Mudanza, Cafeteria, Jardin, Pausa, Instrucciones],
   });
   // Acceso para pruebas automáticas en el navegador.
   (window as unknown as { __rupert: Phaser.Game; __partida: typeof juego }).__rupert = game;
@@ -76,7 +77,7 @@ async function iniciar(): Promise<void> {
   // Compras cobradas que quedaron sin entregar (la app se cerró en medio): se entregan al abrir y al volver.
   iniciarCompras(() => {
     // La escena que se ve (no la de carga en segundo plano).
-    const activa = game.scene.getScenes(true).find((s) => s.scene.key !== 'Carga');
+    const activa = game.scene.getScenes(true).find((s) => s.scene.key !== 'Carga' && s.scene.key !== 'Instrucciones');
     if (activa && activa.scene.key !== 'Arranque') activa.scene.restart();
   });
 }

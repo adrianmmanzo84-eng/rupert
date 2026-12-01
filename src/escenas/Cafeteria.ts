@@ -89,21 +89,23 @@ export class Cafeteria extends Phaser.Scene {
       texto(this, x + 25, 246, NOMBRES[p], { tam: 9 }).setOrigin(0.5, 0).setDepth(22);
       b.on('pointerdown', () => this.cargar(p, ic));
     });
-    boton(this, 404, 226, 60, 20, 'Vaciar', () => this.vaciar(), 10).cont.setDepth(31);
+    boton(this, 406, 226, 58, 20, 'Vaciar', () => this.vaciar(), 10).cont.setDepth(31);
   }
 
   private dibujarBandeja(): void {
     const c = this.capaBandeja;
     c.removeAll(true);
     const g = this.add.graphics();
-    g.fillStyle(0xb8bcc4, 1).fillEllipse(330 * E, 236 * E, 120 * E, 30 * E);
-    g.fillStyle(0x9097a2, 1).fillEllipse(330 * E, 238 * E, 110 * E, 24 * E);
+    // Bandeja más grande (R046): lo cargado se ve del mismo tamaño que en el mostrador.
+    g.fillStyle(0xb8bcc4, 1).fillEllipse(330 * E, 238 * E, 134 * E, 40 * E);
+    g.fillStyle(0x9097a2, 1).fillEllipse(330 * E, 240 * E, 124 * E, 32 * E);
     c.add(g);
-    c.add(texto(this, 330, 200, `Bandeja ${this.bandeja.length}/${CAPACIDAD_BANDEJA}`, { tam: 10, color: '#c9b9a6' }).setOrigin(0.5, 0));
+    c.add(texto(this, 330, 199, `Bandeja ${this.bandeja.length}/${CAPACIDAD_BANDEJA}`, { tam: 10, color: '#c9b9a6' }).setOrigin(0.5, 0));
     this.bandeja.forEach((p, i) => {
-      const ic = this.add.image((300 + i * 30) * E, 232 * E, p);
-      ic.setScale((22 * E) / Math.max(ic.width, ic.height));
+      const ic = this.add.image((292 + i * 38) * E, 234 * E, p);
+      ic.setScale((30 * E) / Math.max(ic.width, ic.height));
       c.add(ic);
+      if (i === this.bandeja.length - 1) rebote(this, ic, 1.15, 70);
     });
   }
 
@@ -142,13 +144,13 @@ export class Cafeteria extends Phaser.Scene {
     // Globo con el pedido.
     const g = this.add.container(mesa.x * E, (Y_MESA - ALTO_EST - 16) * E).setDepth(23);
     const fondo = this.add.graphics();
-    const w = 14 + mesa.pedido.length * 22;
-    fondo.fillStyle(0xf3ead8, 1).fillRoundedRect((-w / 2) * E, -14 * E, w * E, 28 * E, 6 * E);
-    fondo.fillTriangle(-4 * E, 14 * E, 4 * E, 14 * E, 0, 20 * E);
+    const w = 14 + mesa.pedido.length * 26;
+    fondo.fillStyle(0xf3ead8, 1).fillRoundedRect((-w / 2) * E, -16 * E, w * E, 32 * E, 6 * E);
+    fondo.fillTriangle(-4 * E, 16 * E, 4 * E, 16 * E, 0, 22 * E);
     g.add(fondo);
     mesa.pedido.forEach((p, i) => {
-      const ic = this.add.image((-w / 2 + 18 + i * 22) * E, 0, p);
-      ic.setScale((18 * E) / Math.max(ic.width, ic.height));
+      const ic = this.add.image((-w / 2 + 20 + i * 26) * E, 0, p);
+      ic.setScale((22 * E) / Math.max(ic.width, ic.height));
       g.add(ic);
     });
     g.setScale(0);

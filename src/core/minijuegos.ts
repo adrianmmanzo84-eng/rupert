@@ -179,3 +179,28 @@ export function ritmoDeEtapa(etapa: number): number {
 export function multiplicadorCombo(racha: number): number {
   return racha >= 10 ? 2.5 : racha >= 6 ? 2 : racha >= 3 ? 1.5 : 1;
 }
+
+/**
+ * Cómo se juega cada changa (R046): se muestra al empezar, con la changa congelada hasta tocar «¡A jugar!».
+ * Por nombre de escena. Pasos cortos, en el orden en que se hacen.
+ */
+export const COMO_SE_JUEGA: Record<string, string[]> = {
+  Basura: ['Del contenedor salen cosas: toca las que sirven antes de que caigan.', 'No toques la cáscara ni la espina: restan puntos.', 'Tienes 30 segundos. Cuanto más rápido, más encuentras.'],
+  Reciclaje: ['Aparece una cosa por vez: toca el tacho que le corresponde (plástico, vidrio, papel o metal).', 'Cada cosa tiene su tiempo: si se acaba, se pierde.', 'Cinco aciertos seguidos dan premio extra.'],
+  Collares: ['Arriba está el collar que pide el cliente.', 'Toca las chapitas de la bandeja en el mismo orden, una por una.', 'Si te equivocas de color, el collar vuelve a empezar. Con el tiempo llegan chapitas nuevas.'],
+  Ratones: ['Tu ratón es el de la bufanda roja.', 'Toca las dos patas alternadas: izquierda, derecha, izquierda...', 'Repetir la misma pata lo frena. Llega primero a la meta.'],
+  Platos: ['Frota cada plato sucio con el dedo, de un lado a otro, hasta que brille.', 'Los platos limpios van solos a la pila del costado.', 'Si se juntan 10 platos sucios, se termina el turno.'],
+  Volantes: ['La gente cruza la plaza: tócala justo cuando pase por la zona amarilla, frente a Rupert.', 'No toques a los apurados (los que corren): se enojan y restan.', 'Cada volante bien entregado suma.'],
+  Arreglos: ['Lee qué se rompió en el cartel del cliente.', 'Elige la herramienta justa de la caja.', 'La herramienta equivocada resta. Cuanto más rápido arregles, más cobras.'],
+  Entrevista: ['Te hacen una pregunta y hay varias respuestas: toca la mejor.', 'Cada pregunta tiene su tiempo.', 'Se juega una sola vez, como en la vida. Después queda en Recuerdos.'],
+  Reparto: ['La ciudad pasa sola: toca la pantalla (o «Saltar») para que Rupert salte.', 'Agarra los pedidos y las monedas; esquiva las cajas y las cáscaras.', 'Mantén «Acelerar»: vas más rápido y todo vale el doble.'],
+  Cocina: ['Mira la receta del pedido.', 'Elige el utensilio y después pon los ingredientes en el orden de la receta.', 'Un ingrediente fuera de orden arruina el plato.'],
+  Examenes: ['Aparece un acertijo con cuatro respuestas: toca la correcta.', 'Tienes un minuto para responder todo lo que puedas.', 'Los aciertos seguidos valen más.'],
+  Almacen: ['Desliza un producto hacia su vecino (o toca uno y después el otro) para cambiarlos de lugar.', 'Arma líneas de 3 o más iguales para reponerlas.', 'Con 4, con 5 o con una cruz nacen productos especiales que vacían filas, columnas o todo un tipo.', 'Las buenas jugadas regalan segundos.'],
+  Escalada: ['Rupert trepa solo: toca a la izquierda o a la derecha para pasarlo al caño de al lado.', 'Esquiva lo que cae de las ventanas: cada golpe cuesta segundos. Las macetas y los muebles avisan con un «!».', 'Las monedas devuelven segundos. Llega al dpto, 20 pisos más arriba, en 30 segundos.'],
+  Plomeria: ['Toca un caño para girarlo.', 'Arma un camino para que el agua vaya de la canilla al desagüe.', 'Cada cañería resuelta da tiempo extra y la siguiente es más grande.'],
+  Electricidad: ['Arrastra el dedo desde cada enchufe hasta el foco de su mismo color.', 'Los cables no se pueden cruzar.', 'Al unir todos se encienden los focos y viene un tablero más grande.'],
+  Mudanza: ['Arrastra cada caja o mueble al baúl del auto: el verde marca dónde entra.', 'Tócala (o «Girar») para girarla. Si no hay lugar, «Descartar».', 'Cuanto más lleno cierres el baúl, más puntos y más segundos. Después llega otro auto.'],
+  Cafeteria: ['Cada estudiante pide de 1 a 3 cosas: lo ves en su globo.', 'Toca los platos del mostrador para cargar la bandeja (hasta 3) y después toca al estudiante.', 'Si no es exactamente lo que pidió, se enoja. Si tardas mucho, se va sin comer.'],
+  Jardin: ['En los canteros aparecen problemas: una gota (sed), un yuyo o una paloma.', 'Toca el cantero para regar, arrancar el yuyo o espantar la paloma.', 'Regada tres veces, la planta florece. Si dejas un problema mucho rato, hace daño.'],
+};
