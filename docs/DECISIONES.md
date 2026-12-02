@@ -463,3 +463,4 @@ El autor probó la ropa (R045) y no le gustó cómo queda: pidió que no exista 
 - La partida ya no guarda `ropa` ni `puesto`. Las partidas que los tenían se cargan igual: esos datos se ignoran y no se devuelven monedas, porque solo se pudo comprar en versiones de prueba y en el modo pruebas era gratis.
 - Los muebles, el perro y el ícono de los avisos de R045 siguen.
 - Versión 0.32.1.
+- **Arreglo (v0.32.2):** en «Escalar el edificio», después de 2 o 3 golpes Rupert podía quedar transparente. El parpadeo del golpe era una animación sobre su transparencia, y cambiar de caño cortaba todas las animaciones de Rupert: si se cambiaba de caño mientras parpadeaba, quedaba a medias. Ahora el parpadeo sale del tiempo de invulnerabilidad en cada cuadro, y al cambiar de caño solo se corta el desplazamiento anterior. El rebotito al cambiar de caño se hace solo si Rupert está en su tamaño, para que no quede agrandado.

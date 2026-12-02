@@ -60,6 +60,7 @@ export class Escalada extends Phaser.Scene {
   private carril = 1;
   private proxima = 1.2;
   private inmune = 0;
+  private movimiento?: Phaser.Tweens.Tween;
   private terminado = false;
   private marcador!: Marcador;
   private combo!: Combo;
@@ -129,9 +130,11 @@ export class Escalada extends Phaser.Scene {
       return;
     }
     this.carril = nuevo;
-    this.tweens.killTweensOf(this.rupert);
-    this.tweens.add({ targets: this.rupert, x: CENTROS[nuevo] * E, duration: 110, ease: 'Quad.easeOut' });
-    rebote(this, this.rupert, 1.1, 90);
+    // Solo se corta el movimiento anterior (si se cortaran todas sus animaciones, el parpadeo o el rebote
+    // podían quedar a medias y Rupert, transparente o agrandado).
+    this.movimiento?.stop();
+    this.movimiento = this.tweens.add({ targets: this.rupert, x: CENTROS[nuevo] * E, duration: 110, ease: 'Quad.easeOut' });
+    if (this.rupert.scaleX === 1) rebote(this, this.rupert, 1.1, 90);
   }
 
   private ganarSegundos(s: number, color = '#9fe8ff'): void {
@@ -204,7 +207,7 @@ export class Escalada extends Phaser.Scene {
     polvo(this, x, y);
     estallido(this, x, y, { textura: 'fx_px', colores: [0xffffff, 0xff6a5a], cantidad: 10, velocidad: [40, 120], vida: 420 });
     this.cameras.main.shake(180, 0.007);
-    this.tweens.add({ targets: this.rupert, alpha: 0.25, duration: 90, yoyo: true, repeat: 6, onComplete: () => this.rupert.setAlpha(1) });
+    // El parpadeo sale de `inmune` en cada cuadro (update), así nunca queda a medias.
     // Pose de aturdido, agarrado al caño, y después sigue trepando.
     this.pose?.remove();
     this.rupert.anims.stop();
@@ -281,6 +284,8 @@ export class Escalada extends Phaser.Scene {
       return;
     }
     this.inmune = Math.max(0, this.inmune - s);
+    // Parpadeo mientras dura la invulnerabilidad después de un golpe; después, opaco del todo.
+    this.rupert.setAlpha(this.inmune > 0 ? (Math.floor(this.inmune * 11) % 2 ? 0.3 : 1) : 1);
     const v = velocidad(this.pisos, ritmo());
     this.fachada.tilePositionY -= v * E * s;
     this.rupert.anims.timeScale = Math.max(0.7, v / 60);
