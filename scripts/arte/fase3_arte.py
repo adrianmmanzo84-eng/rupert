@@ -1,5 +1,5 @@
 """Arte de la fase 3 (R045), a partir de las hojas del autor en arte/fuentes/fase3/ (fondo magenta):
-cafetería (fondo y 9 estudiantes), accesorios de Rupert (frente y perfil), jardín, baúl del auto y cajas,
+cafetería (fondo y 9 estudiantes), jardín, baúl del auto y cajas,
 muebles de la casa y el ícono de los avisos de Android."""
 import os
 import numpy as np
@@ -51,14 +51,6 @@ CAJAS = [[(71, 4, 459, 359), (572, 6, 960, 359), (1076, 6, 1467, 359)],
 for i, fila in enumerate(CAJAS):
     for cara, caja in zip(['espera', 'contento', 'enojado'], fila):
         recorte(a, fig, caja, 0.48, f'estudiante{i}_{cara}')
-
-# ---- Accesorios de Rupert: unos 64 px de ancho (el juego los ajusta a la cabeza de cada etapa)
-a, fig = hoja('accesorios.png')
-ACC = [('gorro_f', (36, 64, 324, 304)), ('gorro_p', (385, 64, 653, 317)), ('sombrero_f', (742, 83, 1078, 301)), ('sombrero_p', (1102, 83, 1432, 301)),
-       ('gorra_f', (48, 415, 313, 651)), ('gorra_p', (370, 423, 700, 632)), ('bufanda_f', (773, 415, 1033, 712)), ('bufanda_p', (1118, 416, 1391, 712)),
-       ('panuelo_f', (47, 806, 305, 1030)), ('panuelo_p', (386, 806, 661, 1038)), ('anteojos_f', (756, 844, 1062, 963)), ('anteojos_p', (1126, 845, 1391, 963))]
-for n, caja in ACC:
-    recorte(a, fig, caja, 0.25, f'acc_{n}', OB, componente=n.startswith('anteojos') is False)
 
 # ---- Jardín (pantalla): las plantas a la misma escala, para que crezcan de verdad
 a, fig = hoja('jardin.png')

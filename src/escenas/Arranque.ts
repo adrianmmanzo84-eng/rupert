@@ -42,9 +42,8 @@ export const OBJETOS = [
   'reloj', 'autito', 'osito', 'radio', 'auriculares', 'taza', 'patito', 'libro', 'media', 'manzana_podrida', 'pan_moho', 'cucaracha',
   'plato_sucio', 'plato_limpio', 'taza_sucia', 'taza_limpia', 'esponja', 'pila_platos',
   'heladera', 'tele', 'lampara', 'microondas', 'cafetera', 'tostadora', 'planta', 'reloj_pared', 'radiocasete',
-  // Muebles de la casa y accesorios de Rupert (R045).
+  // Muebles de la casa (R045).
   'sillon', 'cama', 'alfombra', 'cuadro', 'estanteria', 'perro',
-  ...['gorro', 'sombrero', 'gorra', 'bufanda', 'panuelo', 'anteojos'].flatMap((a) => [`acc_${a}_f`, `acc_${a}_p`]),
 ];
 
 /** Arte propio de los minijuegos: tachos, ratones (4 colores × 4 fotogramas) y chapitas. */

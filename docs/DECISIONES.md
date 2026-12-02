@@ -456,3 +456,10 @@ El autor pidió explicar cómo se juega al principio de cada changa, agrandar lo
   - Los globos de pedido también son más grandes (22 px).
 - **Ropa gratis en el modo pruebas:** con `?pruebas` toda la ropa se pone sin pagar, para ver cómo le queda a Rupert. En el juego normal mantiene sus precios.
 - Versión 0.32.0.
+
+## R047 — 2026-12-02 · Se quita la ropa de Rupert
+El autor probó la ropa (R045) y no le gustó cómo queda: pidió que no exista la opción de vestir a Rupert.
+- Se borraron `src/core/ropa.ts`, el verbo «Ropa» al tocar a Rupert, su panel, el dibujo de las prendas sobre Rupert, las imágenes `acc_*` y la hoja `arte/fuentes/fase3/accesorios.png`, con su recorte en `fase3_arte.py`.
+- La partida ya no guarda `ropa` ni `puesto`. Las partidas que los tenían se cargan igual: esos datos se ignoran y no se devuelven monedas, porque solo se pudo comprar en versiones de prueba y en el modo pruebas era gratis.
+- Los muebles, el perro y el ícono de los avisos de R045 siguen.
+- Versión 0.32.1.

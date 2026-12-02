@@ -73,31 +73,7 @@ describe('turno en la cafetería (R044)', () => {
   });
 });
 
-describe('arte de la fase 3: ropa, muebles y cajas (R045)', () => {
-  it('la ropa se compra una vez, va una por lugar y se saca', async () => {
-    const { ponerPrenda, sacarPrenda, PRENDAS, CABEZA, lugarPrenda } = await import('../src/core/ropa');
-    const { nuevoEstado } = await import('../src/core/estado');
-    const e = nuevoEstado(0);
-    e.monedas = 200;
-    expect(ponerPrenda(e, 'gorro')).toBe('puesta');
-    expect(e.monedas).toBe(120);
-    expect(ponerPrenda(e, 'sombrero')).toBe('sin-monedas');
-    expect(ponerPrenda(e, 'gorra')).toBe('puesta');
-    expect(e.puesto.cabeza).toBe('gorra');
-    expect(ponerPrenda(e, 'gorro')).toBe('puesta');
-    expect(e.monedas).toBe(30);
-    sacarPrenda(e, 'cabeza');
-    expect(e.puesto.cabeza).toBeUndefined();
-    expect(new Set(PRENDAS.map((p) => p.lugar))).toEqual(new Set(['cabeza', 'cara', 'cuello']));
-    for (let k = 0; k <= 9; k++) expect(CABEZA[k]).toBeDefined();
-    expect(lugarPrenda('cara', CABEZA[9], 'anteojos').y).toBeLessThan(lugarPrenda('cuello', CABEZA[9], 'bufanda').y);
-  });
-
-  it('la partida guarda la ropa y no deja puesta una prenda que no se compró', () => {
-    const d = normalizar({ ropa: ['gorro'], puesto: { cabeza: 'gorro', cara: 'anteojos' } }, 0);
-    expect(d.puesto).toEqual({ cabeza: 'gorro' });
-  });
-
+describe('arte de la fase 3: muebles y cajas (R045)', () => {
   it('cada mueble nuevo tiene un hueco en la casa, y las cajas de mudanza llenan sus casillas', async () => {
     const { DECORACIONES } = await import('../src/core/decoracion');
     const { escenarioPorId } = await import('../src/core/lugares');
@@ -122,13 +98,4 @@ describe('cómo se juega (R046)', () => {
     }
   });
 
-  it('en el modo pruebas la ropa es gratis', async () => {
-    const { ponerPrenda } = await import('../src/core/ropa');
-    const { nuevoEstado } = await import('../src/core/estado');
-    const e = nuevoEstado(0);
-    e.monedas = 0;
-    expect(ponerPrenda(e, 'sombrero')).toBe('sin-monedas');
-    expect(ponerPrenda(e, 'sombrero', true)).toBe('puesta');
-    expect(e.monedas).toBe(0);
-  });
 });
