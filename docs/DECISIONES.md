@@ -507,3 +507,4 @@ En la segunda prueba como tester aparecieron seis detalles. El autor pidió arre
   - Se sacó la tapa dibujada por código que bajaba sobre el baúl, porque quedaba mal. Ahora el auto da un saltito, larga humo y se va.
   - Cada auto nuevo es de otro color: amarillo (el original), rojo, azul, verde, celeste, blanco y violeta. Se pinta una vez cambiando el tono de la carrocería del dibujo; las luces traseras quedan como están.
 - Versión 0.33.2.
+- **Vuelta atrás (v0.33.3):** el borrado de la llave se veía mal y el autor pidió deshacerlo. Las hojas de Rupert etapa 8 volvieron al dibujo original y se quitó `quitar_llave_e8.py`. Para sacar la llave hace falta una hoja limpia del autor. Lo de la mudanza sigue.
