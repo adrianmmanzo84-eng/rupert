@@ -269,7 +269,7 @@ export class Escalada extends Phaser.Scene {
     const t = texto(this, 240, 110, '¡Llegué al dpto!', { tam: 18, color: COLOR.oro }).setOrigin(0.5).setDepth(58).setScale(0.4).setAlpha(0);
     this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
     flotar(this, `+${premio} Llegada`, 240, 140, true);
-    this.time.delayedCall(1900, () => terminarMinijuego(this, this.puntos, `¡Llegaste al dpto con ${sobran} s de sobra!`));
+    this.time.delayedCall(1900, () => terminarMinijuego(this, this.puntos, `¡Llegaste al dpto con ${sobran} s de sobra! (+${premio} puntos)`));
   }
 
   override update(_t: number, dt: number): void {

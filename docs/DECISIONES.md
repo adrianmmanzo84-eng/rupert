@@ -484,3 +484,13 @@ Después de jugar como tester, el autor pidió aplicar las mejoras propuestas si
 - **Cómo se juega:** al pie va la descripción de la changa, con el chiste de Rupert.
 - **Pantalla del hogar:** solo dice «Etapa N». La versión y «MODO PRUEBAS» se ven solo en el modo pruebas.
 - Versión 0.33.0.
+
+## R049 — 2026-12-03 · Segunda prueba como tester
+En la segunda prueba como tester aparecieron seis detalles. El autor pidió arreglarlos.
+- **Aportar sin dejar a Rupert sin comer:** con hambre o higiene por debajo de 40 (`necesidadBaja`), el cartel final de las changas muestra «Primero, comer» o «Primero, un baño», apagado, en vez de «Aportar». El consejo «El fondo del barrio» espera a la segunda changa y a que Rupert esté comido y limpio.
+- **Escalada:** cada segundo que sobra al llegar al dpto vale 6 puntos (antes 3), y el cartel lo dice. Llegar rápido rinde unas 25 monedas más por partida sin pasar a las otras changas por minuto.
+- **Título del cartel:** «Misión cumplida. Creo.» se cambió por «Cobré. Ni yo me lo creo.», porque ahora las misiones se anuncian en el cartel y confundía.
+- **Panel de changas:** cada changa tiene su dibujo (`icono` en `MINIJUEGOS`). Primero van las que se pueden jugar; las del domingo y las bloqueadas van después, en gris. La fila de página dice «Más changas», en gris, con «Ver más »».
+- **Lo que dice Rupert cuadra con cómo está:** se queja de hambre o de suciedad con el mismo criterio que el cartel final, y no cuenta que comió sándwich si tiene hambre ni que está contentísimo si está bajoneado.
+- **Consejos espaciados:** ver arriba; después de la primera changa ya no salen dos seguidos.
+- Versión 0.33.1.

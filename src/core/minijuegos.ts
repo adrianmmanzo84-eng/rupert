@@ -21,6 +21,8 @@ export interface Minijuego {
   unaVez?: boolean;
   /** Monedas por punto (1 si falta), para que todas paguen parecido por minuto (R048). */
   pago?: number;
+  /** Dibujo del panel de changas (R049). */
+  icono?: string;
 }
 
 /** Lo que el catálogo necesita saber además de la etapa: si hoy es domingo y qué changas ya se jugaron. */
@@ -51,24 +53,24 @@ export function lugarDeEtapa(etapa: number): LugarVida {
 }
 
 export const MINIJUEGOS: Minijuego[] = [
-  { id: 'basura', nombre: 'Buscar en la basura', descripcion: 'Atrapa lo que sirve y esquiva lo que no. Mi especialidad.', lugar: 'callejon', desde: 0, hasta: 2, escena: 'Basura', pago: 0.85 },
-  { id: 'reciclaje', nombre: 'Juntar para reciclar', descripcion: 'Separa cada cosa en su tacho. La vida no tiene tachos, pero esto sí.', lugar: 'callejon', desde: 0, hasta: 4, escena: 'Reciclaje' },
-  { id: 'collares', nombre: 'Collares de chapitas', descripcion: 'Arma el collar que pide el cliente y véndelo. Alta joyería de chapitas.', lugar: 'callejon', desde: 0, hasta: 3, escena: 'Collares' },
-  { id: 'ratones', nombre: 'Carrera del domingo', descripcion: 'La carrera de ratones del barrio, solo los domingos. Se apuesta queso, nunca plata.', lugar: 'callejon', desde: 0, hasta: 9, escena: 'Ratones', domingo: true },
-  { id: 'platos', nombre: 'Lavar platos en el bar', descripcion: 'Friega rápido antes de que se apilen. Con jabón y desesperación.', lugar: 'callejon', desde: 1, hasta: 3, escena: 'Platos' },
-  { id: 'volantes', nombre: 'Repartir volantes', descripcion: 'Entrega volantes a quien pasa. Casi nadie los quiere; yo, tampoco.', lugar: 'plaza', desde: 3, hasta: 4, escena: 'Volantes' },
-  { id: 'arreglos', nombre: 'Changas de arreglos', descripcion: 'Repara cosas del barrio con las herramientas justas. O casi justas, y mucha fe.', lugar: 'plaza', desde: 3, hasta: 5, escena: 'Arreglos' },
-  { id: 'entrevista', nombre: 'Entrevista de trabajo', descripcion: 'Una sola vez, como en la vida. Elige bien: yo solo sé decir “soy puntual”.', lugar: 'plaza', desde: 4, hasta: 9, escena: 'Entrevista', unaVez: true },
-  { id: 'reparto', nombre: 'Reparto en bici', descripcion: 'Salta los obstáculos y entrega los pedidos. La bici tiene frenos. A veces.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Reparto' },
-  { id: 'cocina', nombre: 'Cocinar recetas', descripcion: 'Sigue la receta con el hornillo. Hasta hoy, nada explotó.', lugar: 'pieza', desde: 6, hasta: 9, escena: 'Cocina' },
-  { id: 'examenes', nombre: 'Exámenes de ingenio', descripcion: 'Acertijos contra reloj. El único reloj que me importa es el del estómago.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Examenes' },
-  { id: 'almacen', nombre: 'Reponer el almacén', descripcion: 'Tres en línea: ordena el estante. Con 4, 5 o una cruz nacen ofertas especiales, y las buenas jugadas regalan segundos. Nadie me grita. Pura vida.', lugar: 'plaza', desde: 2, hasta: 9, escena: 'Almacen' },
-  { id: 'escalada', nombre: 'Escalar el edificio', descripcion: '30 segundos para trepar 20 pisos hasta el dpto, esquivando macetas, palomas, ropa tendida y hasta muebles. Mi vértigo y yo discrepamos.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Escalada', pago: 0.65 },
-  { id: 'plomeria', nombre: 'Changa de plomería', descripcion: 'Gira los caños para que corra el agua. Si falla, el mojado soy yo.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Plomeria' },
-  { id: 'cafeteria', nombre: 'Turno en la cafetería', descripcion: 'Carga la bandeja y lleva cada pedido a su mesa antes de que se impacienten. Los estudiantes tienen hambre y poco presupuesto. Como yo.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Cafeteria', pago: 0.5 },
-  { id: 'mudanza', nombre: 'Cargar la mudanza', descripcion: 'Encastra cajas y muebles en el baúl del auto. Si sobra algo, lo llevo en la falda.', lugar: 'taller', desde: 8, hasta: 9, escena: 'Mudanza' },
-  { id: 'jardin', nombre: 'Cuidar el jardín', descripcion: 'Riega, saca yuyos y espanta palomas. Mi primer jardín. Mi primer enemigo: el yuyo.', lugar: 'casa', desde: 9, hasta: 9, escena: 'Jardin' },
-  { id: 'electricidad', nombre: 'Changa de electricidad', descripcion: 'Une cada enchufe con su foco sin cruzar cables. Mi pelo ya está electrizado de sobra.', lugar: 'pieza', desde: 6, hasta: 9, escena: 'Electricidad' },
+  { id: 'basura', nombre: 'Buscar en la basura', descripcion: 'Atrapa lo que sirve y esquiva lo que no. Mi especialidad.', lugar: 'callejon', desde: 0, hasta: 2, escena: 'Basura', icono: 'lata', pago: 0.85 },
+  { id: 'reciclaje', nombre: 'Juntar para reciclar', descripcion: 'Separa cada cosa en su tacho. La vida no tiene tachos, pero esto sí.', lugar: 'callejon', desde: 0, hasta: 4, escena: 'Reciclaje', icono: 'botella_plastico' },
+  { id: 'collares', nombre: 'Collares de chapitas', descripcion: 'Arma el collar que pide el cliente y véndelo. Alta joyería de chapitas.', lugar: 'callejon', desde: 0, hasta: 3, escena: 'Collares', icono: 'chapa_roja_estrella' },
+  { id: 'ratones', nombre: 'Carrera del domingo', descripcion: 'La carrera de ratones del barrio, solo los domingos. Se apuesta queso, nunca plata.', lugar: 'callejon', desde: 0, hasta: 9, escena: 'Ratones', icono: 'raton0_0', domingo: true },
+  { id: 'platos', nombre: 'Lavar platos en el bar', descripcion: 'Friega rápido antes de que se apilen. Con jabón y desesperación.', lugar: 'callejon', desde: 1, hasta: 3, escena: 'Platos', icono: 'plato_sucio' },
+  { id: 'volantes', nombre: 'Repartir volantes', descripcion: 'Entrega volantes a quien pasa. Casi nadie los quiere; yo, tampoco.', lugar: 'plaza', desde: 3, hasta: 4, escena: 'Volantes', icono: 'volantes' },
+  { id: 'arreglos', nombre: 'Changas de arreglos', descripcion: 'Repara cosas del barrio con las herramientas justas. O casi justas, y mucha fe.', lugar: 'plaza', desde: 3, hasta: 5, escena: 'Arreglos', icono: 'herr_martillo' },
+  { id: 'entrevista', nombre: 'Entrevista de trabajo', descripcion: 'Una sola vez, como en la vida. Elige bien: yo solo sé decir “soy puntual”.', lugar: 'plaza', desde: 4, hasta: 9, escena: 'Entrevista', icono: 'reloj', unaVez: true },
+  { id: 'reparto', nombre: 'Reparto en bici', descripcion: 'Salta los obstáculos y entrega los pedidos. La bici tiene frenos. A veces.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Reparto', icono: 'bici_ok' },
+  { id: 'cocina', nombre: 'Cocinar recetas', descripcion: 'Sigue la receta con el hornillo. Hasta hoy, nada explotó.', lugar: 'pieza', desde: 6, hasta: 9, escena: 'Cocina', icono: 'olla' },
+  { id: 'examenes', nombre: 'Exámenes de ingenio', descripcion: 'Acertijos contra reloj. El único reloj que me importa es el del estómago.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Examenes', icono: 'libro' },
+  { id: 'almacen', nombre: 'Reponer el almacén', descripcion: 'Tres en línea: ordena el estante. Con 4, 5 o una cruz nacen ofertas especiales, y las buenas jugadas regalan segundos. Nadie me grita. Pura vida.', lugar: 'plaza', desde: 2, hasta: 9, escena: 'Almacen', icono: 'manzana' },
+  { id: 'escalada', nombre: 'Escalar el edificio', descripcion: '30 segundos para trepar 20 pisos hasta el dpto, esquivando macetas, palomas, ropa tendida y hasta muebles. Mi vértigo y yo discrepamos.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Escalada', icono: 'maceta', pago: 0.65 },
+  { id: 'plomeria', nombre: 'Changa de plomería', descripcion: 'Gira los caños para que corra el agua. Si falla, el mojado soy yo.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Plomeria', icono: 'canilla_ok' },
+  { id: 'cafeteria', nombre: 'Turno en la cafetería', descripcion: 'Carga la bandeja y lleva cada pedido a su mesa antes de que se impacienten. Los estudiantes tienen hambre y poco presupuesto. Como yo.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Cafeteria', icono: 'cafe', pago: 0.5 },
+  { id: 'mudanza', nombre: 'Cargar la mudanza', descripcion: 'Encastra cajas y muebles en el baúl del auto. Si sobra algo, lo llevo en la falda.', lugar: 'taller', desde: 8, hasta: 9, escena: 'Mudanza', icono: 'caja_media' },
+  { id: 'jardin', nombre: 'Cuidar el jardín', descripcion: 'Riega, saca yuyos y espanta palomas. Mi primer jardín. Mi primer enemigo: el yuyo.', lugar: 'casa', desde: 9, hasta: 9, escena: 'Jardin', icono: 'flor_jardin' },
+  { id: 'electricidad', nombre: 'Changa de electricidad', descripcion: 'Une cada enchufe con su foco sin cruzar cables. Mi pelo ya está electrizado de sobra.', lugar: 'pieza', desde: 6, hasta: 9, escena: 'Electricidad', icono: 'lampara' },
 ];
 
 /** `domingo`: hoy no es domingo · `hecho`: ya se jugó (las de una sola vez). */

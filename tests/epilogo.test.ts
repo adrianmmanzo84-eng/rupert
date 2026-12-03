@@ -60,6 +60,9 @@ describe('consejos en contexto (R042)', () => {
     e.inventario.sandwich = 0; e.hambre = 40; e.monedas = 60;
     expect(consejoPendiente(e)).toBe('tienda');
     e.consejos.push('tienda');
+    // El del fondo espera a la segunda changa y a que Rupert esté comido y limpio (R049).
+    expect(consejoPendiente(e)).toBeNull();
+    e.jugadas = { Basura: 2 }; e.hambre = 60; e.higiene = 60;
     expect(consejoPendiente(e)).toBe('fondo');
     e.consejos.push('fondo');
     expect(consejoPendiente(e)).toBeNull();

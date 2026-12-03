@@ -71,7 +71,7 @@ describe('escalar el edificio', () => {
 
   it('al llegar al dpto, cada segundo que sobra suma', () => {
     expect(premioLlegada(0)).toBe(20);
-    expect(premioLlegada(7.9)).toBe(41);
+    expect(premioLlegada(7.9)).toBe(62);
   });
 
   it('al principio nunca caen dos objetos a la vez', () => {

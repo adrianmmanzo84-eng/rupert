@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COMO_SE_JUEGA, MINIJUEGOS } from '../core/minijuegos';
 import { musica, sonar } from '../audio/sonido';
 import { vibrar } from '../audio/vibrar';
-import { anotarRecord, multiplicador, pagarMinijuego } from '../core/estado';
+import { anotarRecord, multiplicador, necesidadBaja, pagarMinijuego } from '../core/estado';
 import { al } from '../core/textos';
 import { multiplicadorCombo, ritmoDeEtapa } from '../core/minijuegos';
 import { guardarPartida, juego, misionesParaCartel, progresoMision } from '../juego';
@@ -164,7 +164,7 @@ export function pausar(esc: Phaser.Scene): void {
 }
 
 /** Títulos del cartel final (R032): cortos, para que entren en el cartel, y con la ironía de Rupert. */
-const TITULOS_COBRO = ['¡Terminó la changa!', '¡Sobreviví a otra!', 'Changa hecha. Ufff.', 'Otro día, otra changa', '¡Y sin demandas!', '¡Sigo vivo, y cobré!', 'Misión cumplida. Creo.'];
+const TITULOS_COBRO = ['¡Terminó la changa!', '¡Sobreviví a otra!', 'Changa hecha. Ufff.', 'Otro día, otra changa', '¡Y sin demandas!', '¡Sigo vivo, y cobré!', 'Cobré. Ni yo me lo creo.'];
 const TITULOS_SIN_COBRO = ['Gratis. Un clásico.', 'Cero monedas. Cómo no.', 'Fue por el ejercicio.', 'Trabajé por la fama.'];
 
 /** Paga los puntos según el cuidado de Rupert y muestra el resultado con el botón Volver. */
@@ -213,8 +213,11 @@ export function terminarMinijuego(esc: Phaser.Scene, puntos: number, detalle = '
   mis?.setY((y0 + 30 + cuerpo.height / E + 4) * E);
   const yb = y0 + alto - 30;
   // Aportar lo ganado (R048): une el momento de cobrar con el objetivo del barrio.
-  const paPosibles = recuerdo ? 0 : paConMonedas(pago);
-  const volver = boton(esc, paPosibles > 0 ? 240 - 104 : 195, yb, paPosibles > 0 ? 80 : 90, 22, 'Volver', () => {
+  // R049: con hambre o sucio, primero Rupert: el botón lo dice en vez de aportar.
+  const baja = recuerdo || pago <= 0 ? null : necesidadBaja(juego.e);
+  const paPosibles = recuerdo || baja ? 0 : paConMonedas(pago);
+  const dos = paPosibles > 0 || baja !== null;
+  const volver = boton(esc, dos ? 240 - 104 : 195, yb, dos ? 80 : 90, 22, 'Volver', () => {
     esc.cameras.main.fadeOut(220, 11, 8, 18);
     esc.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => esc.scene.start('Hogar'));
   });
@@ -231,6 +234,10 @@ export function terminarMinijuego(esc: Phaser.Scene, puntos: number, detalle = '
       flotar(esc, r.subio ? '¡Meta del barrio cumplida!' : 'Rupert te lo agradece. El barrio también.', 240, y0 - 10, true, false);
     }, 11);
     capa.add(ap.cont);
+  } else if (baja) {
+    const b = boton(esc, 240 - 18, yb, 122, 22, baja === 'hambre' ? 'Primero, comer' : 'Primero, un baño', () => {}, 11);
+    b.activar(false);
+    capa.add(b.cont);
   }
   if (antes !== null && antes > 0) {
     const nuevo = texto(esc, 300, 60, '¡Nuevo récord!', { tam: 12, color: COLOR.verde }).setOrigin(0.5).setAngle(8).setDepth(101).setScale(0);

@@ -21,7 +21,7 @@ export const PISOS_HITO = 5;
 export const SEGUNDOS_HITO = 1;
 /** Premio por llegar: fijo y por cada segundo que sobra. */
 export const PREMIO_LLEGADA = 20;
-export const PREMIO_SEGUNDO = 3;
+export const PREMIO_SEGUNDO = 6;
 
 /** Velocidad de ascenso (px del mundo por segundo): sube con los pisos y con la etapa, hasta un tope. */
 export function velocidad(pisos: number, ritmo: number): number {

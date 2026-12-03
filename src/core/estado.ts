@@ -127,6 +127,14 @@ export const CONSEJOS = ['necesidades', 'tienda', 'fondo', 'hablar', 'menu'] as 
 export type Consejo = (typeof CONSEJOS)[number];
 
 /** Qué consejo toca ahora (o ninguno): el primero cuya situación se da y que todavía no se vio. */
+/** Hambre o higiene bajas: Rupert rinde menos y conviene gastar en él antes que aportar (R049). */
+export const NECESIDAD_BAJA = 40;
+export function necesidadBaja(e: Estado): 'hambre' | 'higiene' | null {
+  if (e.hambre < NECESIDAD_BAJA) return 'hambre';
+  if (e.higiene < NECESIDAD_BAJA) return 'higiene';
+  return null;
+}
+
 export function consejoPendiente(e: Estado): Consejo | null {
   // R048: nada de consejos antes de la primera changa: el tutorial ya muestra tres carteles seguidos.
   if (!Object.keys(e.jugadas).length) return null;
@@ -134,7 +142,9 @@ export function consejoPendiente(e: Estado): Consejo | null {
   const hayComida = e.inventario.sandwich + e.inventario.sopa + e.inventario.manzana + e.inventario.cafe > 0;
   if (!visto('necesidades') && Math.min(e.hambre, e.higiene, e.animo) < 40) return 'necesidades';
   if (!visto('tienda') && !hayComida && e.hambre < 50 && e.monedas >= ARTICULOS.manzana.precio) return 'tienda';
-  if (!visto('fondo') && e.aportado === 0 && e.monedas >= CONFIG.monedasPorPA * 5) return 'fondo';
+  // R049: desde la segunda changa y con Rupert comido y limpio, para que no aporte lo de su comida.
+  const jugadas = Object.values(e.jugadas).reduce((s, n) => s + n, 0);
+  if (!visto('fondo') && e.aportado === 0 && jugadas >= 2 && !necesidadBaja(e) && e.monedas >= CONFIG.monedasPorPA * 5) return 'fondo';
   if (!visto('hablar') && e.animo < 50) return 'hablar';
   if (!visto('menu') && Object.keys(e.records).length >= 2) return 'menu';
   return null;

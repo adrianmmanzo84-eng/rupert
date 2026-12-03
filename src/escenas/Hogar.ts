@@ -4,6 +4,7 @@ import { vibrar } from '../audio/vibrar';
 import {
   ARTICULOS, ASEO, COMIDAS, CONFIG, type Objeto, charlar, comprar, descansar, estaTriste,
   metaActual, recoger, usar, type Consejo, consejoPendiente,
+  necesidadBaja,
 } from '../core/estado';
 import { nombreBarrio } from '../core/barrios';
 import { type PasoTutorial, mostrarTutorial } from './tutorial';
@@ -553,11 +554,19 @@ export class Hogar extends Phaser.Scene {
 
   private charlaSegunEstado(): string {
     const e = juego.e;
-    if (e.hambre < 30) return al(CHARLA_HAMBRE);
-    if (e.higiene < 30) return al(CHARLA_SUCIO);
-    if (e.animo < 30) return al(CHARLA_TRISTE);
-    // Con casa propia ya no sueña con tenerla.
-    const felices = e.etapa >= 9 ? CHARLA_FELIZ.filter((f) => !f.includes('casa con jardín')) : CHARLA_FELIZ;
+    // R049: lo que dice tiene que cuadrar con cómo está (antes, con hambre a medias, contaba que había comido).
+    // Mismo criterio que el cartel final («Primero, comer» o «Primero, un baño»).
+    const baja = necesidadBaja(e);
+    if (baja === 'hambre') return al(CHARLA_HAMBRE);
+    if (baja === 'higiene') return al(CHARLA_SUCIO);
+    if (e.animo < 35) return al(CHARLA_TRISTE);
+    const felices = CHARLA_FELIZ.filter((f) => {
+      // Con casa propia ya no sueña con tenerla.
+      if (e.etapa >= 9 && f.includes('casa con jardín')) return false;
+      if (f.includes('sándwich') && e.hambre < 70) return false;
+      if (f.includes('tan contento') && e.animo < 60) return false;
+      return true;
+    });
     return al(felices);
   }
 
@@ -1029,11 +1038,15 @@ export class Hogar extends Phaser.Scene {
         alPulsar: () => { cerrar(); this.jugar(m.id, true); },
       }));
     } else {
+      // R049: primero lo que se puede jugar; después lo del domingo y lo que viene, en gris.
       const lista = catalogo(etapa, ctx);
-      const ahora = lista.filter((x) => x.estado === 'disponible' || x.estado === 'domingo' || x.estado === 'proximamente');
+      const jugables = lista.filter((x) => x.estado === 'disponible');
+      const otras = lista.filter((x) => x.estado === 'domingo' || x.estado === 'proximamente');
       const proximas = lista.filter((x) => x.estado === 'bloqueado').slice(0, 2);
-      filas = [...ahora, ...proximas].map(({ m, estado }) => ({
-        icono: estado === 'disponible' ? 'i_moneda' : undefined,
+      const icono = (k?: string) => (k && this.textures.exists(k) ? k : 'i_moneda');
+      filas = [...jugables, ...otras, ...proximas].map(({ m, estado }) => ({
+        icono: icono(m.icono),
+        gris: estado !== 'disponible',
         titulo: m.nombre + (m.escena && juego.e.records[m.escena] ? ` · récord ${juego.e.records[m.escena]}` : ''),
         detalle: estado === 'bloqueado' ? `Se desbloquea en la etapa ${m.desde} (${LUGARES[m.lugar]})` : estado === 'domingo' ? 'Solo los domingos. Hoy los ratones descansan.' : m.descripcion,
         accion: estado === 'disponible' ? 'Jugar' : estado === 'proximamente' ? 'Pronto' : estado === 'domingo' ? 'Domingo' : `Etapa ${m.desde}`,
@@ -1048,8 +1061,10 @@ export class Hogar extends Phaser.Scene {
     const abajo: FilaPanel[] = [];
     if (paginas > 1) {
       abajo.push({
-        titulo: `Página ${p + 1} de ${paginas}`,
-        accion: p + 1 < paginas ? 'Siguiente' : 'Primera',
+        titulo: p + 1 < paginas ? 'Más changas' : 'Volver al principio',
+        detalle: `Página ${p + 1} de ${paginas}`,
+        gris: true,
+        accion: p + 1 < paginas ? 'Ver más »' : '« Inicio',
         alPulsar: () => { cerrar(); this.panelChangas((p + 1) % paginas, verRecuerdos); },
       });
     }
