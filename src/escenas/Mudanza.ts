@@ -12,6 +12,60 @@ const PREMIO_TIEMPO = 6_000;
 const COLS = 10;
 const FILAS = 4;
 const CELDA = 22;
+/**
+ * Colores de los autos (R050): tono, saturación y brillo sobre el amarillo del dibujo. El primero es el original.
+ */
+const COLORES_AUTO: [number, number, number][] = [
+  [-1, 1, 1],
+  [0.0, 0.95, 0.88],
+  [0.6, 0.9, 0.8],
+  [0.36, 0.55, 0.72],
+  [0.53, 0.55, 0.95],
+  [0.12, 0.08, 1.05],
+  [0.78, 0.6, 0.78],
+];
+
+/** Textura del auto número n, pintada una sola vez: se cambia el tono de la carrocería amarilla. */
+function autoDeColor(esc: Phaser.Scene, n: number): string {
+  const [tono, sat, bri] = COLORES_AUTO[n % COLORES_AUTO.length];
+  if (tono < 0) return 'baul';
+  const clave = `baul_${n % COLORES_AUTO.length}`;
+  if (esc.textures.exists(clave)) return clave;
+  const fuente = esc.textures.get('baul').getSourceImage() as HTMLImageElement;
+  const lienzo = esc.textures.createCanvas(clave, fuente.width, fuente.height)!;
+  const ctx = lienzo.getContext();
+  ctx.drawImage(fuente, 0, 0);
+  const datos = ctx.getImageData(0, 0, fuente.width, fuente.height);
+  const d = datos.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 10) continue;
+    const [h, s, v] = aHsv(d[i], d[i + 1], d[i + 2]);
+    // Solo la carrocería: amarillos y naranjas claros (las luces traseras, más rojas, quedan como están).
+    if (h < 0.095 || h > 0.17 || s < 0.45 || v < 0.45) continue;
+    const [r, g, b] = deHsv((tono + (h - 0.12) + 1) % 1, Math.min(1, s * sat), Math.min(1, v * bri));
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  ctx.putImageData(datos, 0, 0);
+  lienzo.refresh();
+  return clave;
+}
+
+function aHsv(r: number, g: number, b: number): [number, number, number] {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), c = max - min;
+  let h = 0;
+  if (c > 0) h = max === r ? ((g - b) / c + 6) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+  return [h / 6, max ? c / max : 0, max];
+}
+
+function deHsv(h: number, s: number, v: number): [number, number, number] {
+  const f = (n: number) => {
+    const k = (n + h * 6) % 6;
+    return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255);
+  };
+  return [f(5), f(3), f(1)];
+}
+
 /** El auto (dibujo del autor, R045) y la esquina del hueco del baúl, en px del mundo. */
 const AUTO_X = 148;
 const AUTO_Y = -20;
@@ -63,7 +117,6 @@ export class Mudanza extends Phaser.Scene {
     this.nuevoBaul(false);
     boton(this, 14, 200, 58, 20, 'Girar', () => this.girar(), 11).cont.setDepth(40);
     boton(this, 78, 200, 66, 20, 'Descartar', () => this.descartar(), 11).cont.setDepth(40);
-    boton(this, 14, 224, 130, 20, 'Cerrar baúl', () => this.cerrarBaul(), 11).cont.setDepth(40);
     this.input.on('drag', (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container, x: number, y: number) => {
       obj.setPosition(x, y);
       this.mostrarFantasma();
@@ -86,7 +139,8 @@ export class Mudanza extends Phaser.Scene {
     this.capaBaul?.destroy();
     const c = this.add.container(0, 0).setDepth(5);
     this.capaBaul = c;
-    c.add(this.add.image(AUTO_X * E, AUTO_Y * E, 'baul').setOrigin(0));
+    // R050: cada auto que llega es de otro color (el primero, el amarillo del dibujo).
+    c.add(this.add.image(AUTO_X * E, AUTO_Y * E, autoDeColor(this, this.baules)).setOrigin(0));
     const g = this.add.graphics();
     const w = COLS * CELDA;
     const h = FILAS * CELDA;
@@ -254,14 +308,11 @@ export class Mudanza extends Phaser.Scene {
     } else {
       flotar(this, `${Math.round(f * 100)} % lleno. Viaja medio vacío.`, cx, BY + 40, false, false);
     }
-    // La tapa baja, el auto se va y llega otro.
-    // La tapa (del mismo amarillo del auto) baja sobre el hueco.
-    const tapa = this.add.rectangle((BX - 4) * E, (BY - 8) * E, (COLS * CELDA + 8) * E, 4 * E, 0xe3a21c).setOrigin(0).setDepth(7).setStrokeStyle(E, 0x3a2412);
-    this.tweens.add({ targets: tapa, height: (FILAS * CELDA + 12) * E, duration: 300, ease: 'Quad.easeIn' });
+    // El auto arranca (un saltito y humo) y se va con lo cargado; llega otro. Sin tapa dibujada (R050).
+    this.tweens.add({ targets: this.capaBaul, y: -3 * E, duration: 120, yoyo: true, delay: 450, ease: 'Quad.easeOut' });
     this.time.delayedCall(700, () => {
       estallido(this, (AUTO_X + 150) * E, 250 * E, { textura: 'fx_px', colores: [0x9a9a9a, 0x6a6a6a], cantidad: 10, velocidad: [20, 60], vida: 500 });
-      this.tweens.add({ targets: [this.capaBaul, tapa], x: `+=${400 * E}`, duration: 500, ease: 'Quad.easeIn', onComplete: () => {
-        tapa.destroy();
+      this.tweens.add({ targets: this.capaBaul, x: `+=${400 * E}`, duration: 500, ease: 'Quad.easeIn', onComplete: () => {
         if (this.terminado) return;
         this.nuevoBaul(true);
         this.cerrando = false;

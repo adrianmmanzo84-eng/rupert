@@ -205,7 +205,7 @@ export const COMO_SE_JUEGA: Record<string, string[]> = {
   Escalada: ['Rupert trepa solo: toca a la izquierda o a la derecha para pasarlo al caño de al lado.', 'Esquiva lo que cae de las ventanas: cada golpe cuesta segundos. Las macetas y los muebles avisan con un «!».', 'Las monedas devuelven segundos. Llega al dpto, 20 pisos más arriba, en 30 segundos.'],
   Plomeria: ['Toca un caño para girarlo.', 'Arma un camino para que el agua vaya de la canilla al desagüe.', 'Cada cañería resuelta da tiempo extra y la siguiente es más grande.'],
   Electricidad: ['Arrastra el dedo desde cada enchufe hasta el foco de su mismo color.', 'Los cables no se pueden cruzar.', 'Al unir todos se encienden los focos y viene un tablero más grande.'],
-  Mudanza: ['Arrastra cada caja o mueble al baúl del auto: el verde marca dónde entra.', 'Tócala (o «Girar») para girarla. Si no hay lugar, «Descartar».', 'Cuanto más lleno cierres el baúl, más puntos y más segundos. Después llega otro auto.'],
+  Mudanza: ['Arrastra cada caja o mueble al baúl del auto: el verde marca dónde entra.', 'Tócala (o «Girar») para girarla. Si no hay lugar, «Descartar».', 'Cuando ya no entra nada, el auto se va solo: cuanto más lleno, más puntos y más segundos. Después llega otro, de otro color.'],
   Cafeteria: ['Cada estudiante pide de 1 a 3 cosas: lo ves en su globo.', 'Toca los platos del mostrador para cargar la bandeja (hasta 3) y después toca al estudiante.', 'Si no es exactamente lo que pidió, se enoja. Si tardas mucho, se va sin comer.'],
   Jardin: ['En los canteros aparecen problemas: una gota (sed), un yuyo o una paloma.', 'Toca el cantero para regar, arrancar el yuyo o espantar la paloma.', 'Regada tres veces, la planta florece. Si dejas un problema mucho rato, hace daño.'],
 };

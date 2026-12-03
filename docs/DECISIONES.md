@@ -494,3 +494,16 @@ En la segunda prueba como tester aparecieron seis detalles. El autor pidió arre
 - **Lo que dice Rupert cuadra con cómo está:** se queja de hambre o de suciedad con el mismo criterio que el cartel final, y no cuenta que comió sándwich si tiene hambre ni que está contentísimo si está bajoneado.
 - **Consejos espaciados:** ver arriba; después de la primera changa ya no salen dos seguidos.
 - Versión 0.33.1.
+
+## R050 — 2026-12-03 · Rupert sin llave de auto y autos de colores en la mudanza
+- **Sin llave en la mano (etapa 8):** en el dibujo de la etapa 8, Rupert sostenía una llave de auto. Se borró de las poses en que la tiene en la mano: quieto (de frente y de tres cuartos), caminando (de frente y de perfil), hablando y triste. El script `scripts/arte/quitar_llave_e8.py` busca el brillo blanco de la llave en cada cuadro, arma la zona de la llave y la rellena:
+  - En las vistas de frente copia en espejo el otro lado de la campera.
+  - En las otras vistas rellena desde los bordes hacia adentro.
+  - Lo que sobresalía del cuerpo queda transparente.
+  - En comer, lavarse, festejar y agacharse la llave cuelga del cinturón y no se tocó.
+  - En algunos cuadros de perfil y de tres cuartos pueden quedar restos chicos. Si el autor manda una versión limpia de la hoja, se reemplaza.
+- **Mudanza:**
+  - Se sacó el botón «Cerrar baúl». El auto se va solo cuando ya no entra nada.
+  - Se sacó la tapa dibujada por código que bajaba sobre el baúl, porque quedaba mal. Ahora el auto da un saltito, larga humo y se va.
+  - Cada auto nuevo es de otro color: amarillo (el original), rojo, azul, verde, celeste, blanco y violeta. Se pinta una vez cambiando el tono de la carrocería del dibujo; las luces traseras quedan como están.
+- Versión 0.33.2.
