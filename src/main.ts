@@ -32,6 +32,7 @@ import { Jardin } from './escenas/Jardin';
 import { Instrucciones } from './escenas/Instrucciones';
 import { alCompletarMision, guardarPartida, juego } from './juego';
 import { cartelito } from './ui/ui';
+import { iniciarCostados } from './ui/lateral';
 import { sonar } from './audio/sonido';
 import { vibrar } from './audio/vibrar';
 import { iniciarNativo } from './nativo';
@@ -55,6 +56,7 @@ async function iniciar(): Promise<void> {
     input: { activePointers: 2 },
     scene: [Arranque, Carga, Titulo, Fondo, Hogar, Basura, Reciclaje, Collares, Ratones, Platos, Reparto, Visita, Epilogo, Examenes, Entrevista, Volantes, Arreglos, Cocina, Plomeria, Electricidad, Almacen, Escalada, Mudanza, Cafeteria, Jardin, Pausa, Instrucciones],
   });
+  iniciarCostados(game);
   // Acceso para pruebas automáticas en el navegador.
   (window as unknown as { __rupert: Phaser.Game; __partida: typeof juego }).__rupert = game;
   (window as unknown as { __partida: typeof juego }).__partida = juego;

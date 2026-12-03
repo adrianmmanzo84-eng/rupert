@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import { sonar } from '../audio/sonido';
 import { vibrar } from '../audio/vibrar';
 import { INSIGNIAS, type Insignia, MAX_POR_DIA, PRODUCTOS, type Producto, comprasHoy, productoDe, revisarInsignias } from '../core/compras';
-import { CONFIG, aportar, comprobarMeta, metaActual, puedeAportarPA } from '../core/estado';
+import { CONFIG, TOPE_TOTAL_PA, comprobarMeta, costoPA, metaActual, puedeAportarPA } from '../core/estado';
 import { haceCuanto, nombreBarrio } from '../core/barrios';
 import { fondoDeEtapa } from '../core/lugares';
 import { HITOS } from '../core/textos';
 import { comprarProducto, type ResultadoCompra } from '../compras/flujo';
 import { pasarela } from '../compras/pasarela';
-import { enviarAporte } from '../red/servidor';
-import { MODO_PRUEBAS, guardarPartida, juego, progresoMision, registroDelBarrio } from '../juego';
+import { aportarAhora } from '../red/aportes';
+import { MODO_PRUEBAS, guardarPartida, juego, registroDelBarrio } from '../juego';
 import { ALTO, ANCHO, COLOR, E, boton, caja, panel, texto } from '../ui/ui';
 
 type Pestana = 'aportar' | 'ayudas' | 'insignias' | 'vecinos';
@@ -128,10 +128,12 @@ export class Fondo extends Phaser.Scene {
   private pestanaAportar(): void {
     const e = juego.e;
     const disp = puedeAportarPA(e);
-    const quedanHoy = Math.max(0, CONFIG.topeDiarioPA - e.aportadoHoy);
+    const quedanHoy = Math.max(0, TOPE_TOTAL_PA() - e.aportadoHoy);
+    const precio = costoPA(e.aportadoHoy);
     const c = this.contenido;
-    c.add(texto(this, 18, 116, `Tus monedas: ${e.monedas}   ·   Cada ${CONFIG.monedasPorPA} monedas = 1 PA`, { tam: 12 }));
-    c.add(texto(this, 18, 132, `Hoy puedes aportar ${quedanHoy} PA más (tope diario: ${CONFIG.topeDiarioPA} PA).`, { tam: 11, color: '#c9b9a6' }));
+    c.add(texto(this, 18, 116, `Tus monedas: ${e.monedas}   ·   Ahora: ${precio} monedas = 1 PA`, { tam: 12 }));
+    // Tope blando (R048): los primeros 60 PA del día a precio normal y otros 60 al doble.
+    c.add(texto(this, 18, 132, quedanHoy <= 0 ? `Hoy ya aportaste todo (${TOPE_TOTAL_PA()} PA). ¡Gracias! Mañana más.` : e.aportadoHoy < CONFIG.topeDiarioPA ? `Hoy: ${e.aportadoHoy}/${CONFIG.topeDiarioPA} PA a ${CONFIG.monedasPorPA} monedas. Después, hasta ${TOPE_TOTAL_PA()}, a ${CONFIG.monedasPorPA * 2}.` : `Tramo extra: ${e.aportadoHoy}/${TOPE_TOTAL_PA()} PA, a ${CONFIG.monedasPorPA * 2} monedas cada uno.`, { tam: 11, color: '#c9b9a6' }));
     const opciones: [string, number][] = [['1 PA', 1], ['5 PA', 5], ['10 PA', 10], [`Todo (${disp} PA)`, disp]];
     opciones.forEach(([s, n], i) => {
       const b = boton(this, 18 + i * 112, 154, 104, 28, s, () => this.aportarMonedas(n), 13);
@@ -152,29 +154,29 @@ export class Fondo extends Phaser.Scene {
   }
 
   private aportarMonedas(pa: number): void {
-    const n = aportar(juego.e, pa);
-    if (n <= 0) return;
-    progresoMision('aportar', n);
-    juego.propios.push({ apodo: juego.apodo || 'Tú', pa: n, en: Date.now() });
-    this.trasAportar(n);
-    // Al barrio real (si hay servidor); si no hay red, queda pendiente y se reenvía después.
-    void enviarAporte(n).then(() => {
-      if (this.scene.isActive()) this.dibujarMeta();
-    });
+    // Lo mismo que el botón del cartel final de las changas (R048): monedas, misiones, registro, servidor.
+    const r = aportarAhora(pa);
+    if (r.n <= 0) return;
+    this.mostrarAporte(r.n, r.subio, r.insignias);
   }
 
-  /** Revisa insignias y meta después de sumar al fondo, guarda y redibuja. */
+  /** Para el botón de pruebas, que suma PA sin monedas: revisa insignias y meta. */
   private trasAportar(pa: number): void {
-    const nuevas = revisarInsignias(juego.e);
+    const nuevas = revisarInsignias(juego.e).map((i) => i.nombre);
     const subio = comprobarMeta(juego.e);
     if (subio) juego.subioPendiente = true;
+    this.mostrarAporte(pa, subio, nuevas);
+  }
+
+  /** Sonido, guardado y cartel después de sumar al fondo. */
+  private mostrarAporte(pa: number, subio: boolean, nuevas: string[]): void {
     sonar(subio ? 'meta' : nuevas.length ? 'record' : 'aporte');
     vibrar(subio || nuevas.length ? 'logro' : 'suave');
     guardarPartida();
     this.dibujarMeta();
     this.mostrar(this.pestana);
     if (subio) this.avisar('¡Meta cumplida! Vuelve con Rupert para verlo.', COLOR.verde);
-    else if (nuevas.length) this.avisar(`¡Nueva insignia: ${nuevas.map((i) => i.nombre).join(', ')}!`, COLOR.oro);
+    else if (nuevas.length) this.avisar(`¡Nueva insignia: ${nuevas.join(', ')}!`, COLOR.oro);
     else this.avisar(`+${pa} PA al fondo. ¡Gracias! Rupert te debe una. Otra más.`, COLOR.oro);
   }
 

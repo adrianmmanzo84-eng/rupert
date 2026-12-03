@@ -10,7 +10,8 @@ export const CAPACIDAD_BANDEJA = 3;
 
 /** Un pedido nuevo: más largo a medida que avanza el turno (de 1 a 3 cosas). */
 export function pedidoCafeteria(atendidos: number, azar: () => number = Math.random): Plato[] {
-  const max = Math.min(3, 1 + Math.floor(atendidos / 3));
+  // R048: los pedidos largos llegan antes (cada 2 mesas atendidas suben uno).
+  const max = Math.min(3, 1 + Math.floor(atendidos / 2));
   const largo = 1 + Math.floor(azar() * max);
   return Array.from({ length: largo }, () => MENU_CAFETERIA[Math.floor(azar() * MENU_CAFETERIA.length)]);
 }
@@ -30,5 +31,6 @@ export function puntosEntrega(pedido: Plato[], paciencia: number): number {
 
 /** Segundos de paciencia de una mesa: más cosas, más espera; el ritmo de la etapa la acorta. */
 export function pacienciaMesa(pedido: Plato[], ritmo: number): number {
-  return (9 + pedido.length * 3) / Math.sqrt(ritmo);
+  // R048: menos paciencia (antes 9 + 3 por cosa): con tres mesas a la vez, ya hay que elegir a quién atender.
+  return (6 + pedido.length * 2.5) / Math.sqrt(ritmo);
 }

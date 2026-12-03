@@ -56,6 +56,12 @@ export function paso(ahora = Date.now()): Paso {
 /** Avisos para las escenas cuando se completa una misión (la escena activa muestra un cartelito). */
 export const alCompletarMision: ((m: Mision) => void)[] = [];
 
+/**
+ * Mientras se arma el cartel final de una changa, las misiones cumplidas se juntan acá para mostrarlas
+ * adentro del cartel, en vez de un cartelito que lo tape (R048).
+ */
+export const misionesParaCartel: { lista: Mision[] | null } = { lista: null };
+
 /** Las misiones de hoy (las crea si cambió el día o la etapa sin haber empezado). */
 export function misionesDeHoy(): Misiones {
   const e = juego.e;
@@ -73,7 +79,10 @@ export function progresoMision(evento: EventoMision, cantidad = 1, changa?: stri
   if (!juego.e.tutorial) return;
   const hechas = avanzarMisiones(misionesDeHoy(), evento, cantidad, changa);
   guardarPartida();
-  for (const m of hechas) for (const f of alCompletarMision) f(m);
+  for (const m of hechas) {
+    if (misionesParaCartel.lista) misionesParaCartel.lista.push(m);
+    else for (const f of alCompletarMision) f(m);
+  }
 }
 
 /** Registro para mostrar (R043): el del servidor o, sin conexión, uno simulado; con los aportes propios. */

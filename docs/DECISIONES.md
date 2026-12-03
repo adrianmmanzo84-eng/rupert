@@ -464,3 +464,23 @@ El autor probó la ropa (R045) y no le gustó cómo queda: pidió que no exista 
 - Los muebles, el perro y el ícono de los avisos de R045 siguen.
 - Versión 0.32.1.
 - **Arreglo (v0.32.2):** en «Escalar el edificio», después de 2 o 3 golpes Rupert podía quedar transparente. El parpadeo del golpe era una animación sobre su transparencia, y cambiar de caño cortaba todas las animaciones de Rupert: si se cambiaba de caño mientras parpadeaba, quedaba a medias. Ahora el parpadeo sale del tiempo de invulnerabilidad en cada cuadro, y al cambiar de caño solo se corta el desplazamiento anterior. El rebotito al cambiar de caño se hace solo si Rupert está en su tamaño, para que no quede agrandado.
+
+## R048 — 2026-12-03 · Mejoras de la prueba como tester
+Después de jugar como tester, el autor pidió aplicar las mejoras propuestas sin cambiar la esencia del juego.
+- **Economía pareja:**
+  - Cada changa tiene un factor de pago (`pago` en `MINIJUEGOS`) para que las monedas por minuto queden parecidas: cafetería 0,5, escalada 0,65, basura 0,85; el resto, 1. Se midió con partidas automáticas bien jugadas: antes la cafetería pagaba unas 580 monedas por minuto y el almacén 270.
+  - El combo llega como máximo a ×2 (×1,5 desde 3 aciertos seguidos y ×2 desde 6).
+  - Tope blando de aportes: los primeros 60 PA del día cuestan 10 monedas cada uno y los siguientes, hasta 120, cuestan 20. El servidor acepta hasta 120 por día.
+- **Dificultad:**
+  - Cafetería: los pedidos se alargan cada 2 mesas y la paciencia baja más rápido con el ritmo.
+  - Escalada: las caídas se aceleran más (`intervalo` de 1 s a 0,38 s) y desde el piso 6 pueden caer dos cosas juntas.
+- **Primera partida:** mientras está el tutorial, tocar a Rupert no hace nada y él no saluda por encima. Los consejos empiezan después de la primera changa.
+- **Costados en teléfonos largos:** a los lados del juego se ve el fondo de la escena, ampliado, borroso y oscuro, en vez de barras negras (`src/ui/lateral.ts`). Se copia una versión chica de cada fondo una sola vez.
+- **Cartel final de las changas:**
+  - Las misiones cumplidas en esa partida se muestran dentro del cartel (hasta 2), en vez de un cartelito que lo tapaba.
+  - Botón «Aportar +N PA» con lo ganado, sin pasarse de lo que se puede aportar hoy. Usa la misma función que la pantalla del fondo (`src/red/aportes.ts`).
+- **Tienda:** comprar es comer o usar en el momento («Comer ya», «Tomar ya», «Usar ya»). Si Rupert ya está lleno o limpio, se guarda. El texto del pie ya no habla del contenedor.
+- **Misiones:** las que no están completas muestran «Falta N» en vez de un «Cobrar» apagado.
+- **Cómo se juega:** al pie va la descripción de la changa, con el chiste de Rupert.
+- **Pantalla del hogar:** solo dice «Etapa N». La versión y «MODO PRUEBAS» se ven solo en el modo pruebas.
+- Versión 0.33.0.

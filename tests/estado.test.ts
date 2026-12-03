@@ -97,13 +97,15 @@ describe('monedas y día', () => {
 });
 
 describe('fondo común', () => {
-  it('aportar respeta monedas y tope diario', () => {
+  it('aportar respeta monedas y el tope blando del día (R048: 60 PA a 10 monedas y 60 más a 20)', () => {
     const e = nuevoEstado(T0);
     e.monedas = 10_000;
-    expect(puedeAportarPA(e)).toBe(CONFIG.topeDiarioPA);
-    expect(aportar(e, 1000)).toBe(CONFIG.topeDiarioPA);
+    const total = CONFIG.topeDiarioPA + CONFIG.topeExtraPA;
+    expect(puedeAportarPA(e)).toBe(total);
+    expect(aportar(e, 1000)).toBe(total);
     expect(aportar(e, 1)).toBe(0);
-    expect(e.fondo).toBe(CONFIG.topeDiarioPA);
+    expect(e.fondo).toBe(total);
+    expect(e.monedas).toBe(10_000 - 60 * 10 - 60 * 20);
     visitaDiaria(e, T0 + 24 * HORA);
     expect(aportar(e, 5)).toBe(5);
     e.monedas = 25;
@@ -146,5 +148,17 @@ describe('guardado', () => {
     expect(r.etapa).toBe(CONFIG.metas.length);
     expect(r.inventario.sopa).toBe(0);
     expect(r.recogidos).toEqual(['lata']);
+  });
+});
+
+describe('tope blando (R048)', () => {
+  it('pasado el tramo normal, cada PA cuesta el doble', () => {
+    const e = nuevoEstado(0);
+    e.aportadoHoy = 58;
+    e.monedas = 60;
+    // 2 PA a 10 y después 2 PA a 20: alcanza para 4 (60 monedas).
+    expect(puedeAportarPA(e)).toBe(4);
+    expect(aportar(e, 10)).toBe(4);
+    expect(e.monedas).toBe(0);
   });
 });

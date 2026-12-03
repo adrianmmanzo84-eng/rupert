@@ -42,6 +42,8 @@ export const CONFIG = {
   monedasPorPA: 10,
   /** Tope diario de PA aportados con monedas por jugador. */
   topeDiarioPA: 60,
+  /** PA extra por día después del tope, al doble de precio (R048). */
+  topeExtraPA: 60,
   /**
    * Vecinos simulados del prototipo: PA por minuto real que aporta el resto del barrio (se reemplaza por Firebase
    * en la fase 2). 8 PA/min ≈ 11.500 PA por día, unos 23 PA diarios por cada uno de 500 vecinos.
@@ -126,6 +128,8 @@ export type Consejo = (typeof CONSEJOS)[number];
 
 /** Qué consejo toca ahora (o ninguno): el primero cuya situación se da y que todavía no se vio. */
 export function consejoPendiente(e: Estado): Consejo | null {
+  // R048: nada de consejos antes de la primera changa: el tutorial ya muestra tres carteles seguidos.
+  if (!Object.keys(e.jugadas).length) return null;
   const visto = (c: Consejo) => e.consejos.includes(c);
   const hayComida = e.inventario.sandwich + e.inventario.sopa + e.inventario.manzana + e.inventario.cafe > 0;
   if (!visto('necesidades') && Math.min(e.hambre, e.higiene, e.animo) < 40) return 'necesidades';
@@ -346,9 +350,10 @@ export function descansar(e: Estado, ahora: number): boolean {
 }
 
 /** Monedas que paga el minijuego: los puntos por el rendimiento de Rupert, nunca negativo. */
-export function pagarMinijuego(e: Estado, puntos: number): number {
+/** `factor`: cuánto paga cada punto en esa changa (R048), para que todas paguen parecido por minuto. */
+export function pagarMinijuego(e: Estado, puntos: number, factor = 1): number {
   const doble = e.pase === e.etapa ? 2 : 1;
-  const pago = Math.max(0, Math.round(puntos * multiplicador(e) * doble));
+  const pago = Math.max(0, Math.round(puntos * factor * multiplicador(e) * doble));
   e.monedas += pago;
   return pago;
 }
@@ -372,17 +377,42 @@ export function metaActual(e: Estado): number | null {
   return e.etapa < CONFIG.metas.length ? CONFIG.metas[e.etapa] : null;
 }
 
+/**
+ * Tope blando (R048): los primeros `topeDiarioPA` del día cuestan `monedasPorPA` cada uno; después se puede
+ * seguir aportando hasta `topeExtraPA` más, al doble de precio. Así jugar más sigue ayudando, sin que una
+ * sola persona llene el fondo del barrio.
+ */
+export function costoPA(aportadoHoy: number): number {
+  return aportadoHoy < CONFIG.topeDiarioPA ? CONFIG.monedasPorPA : CONFIG.monedasPorPA * 2;
+}
+
+/** Cuánto cuestan los próximos `n` PA de hoy. */
+export function costoDePA(e: Estado, n: number): number {
+  let total = 0;
+  for (let i = 0; i < n; i++) total += costoPA(e.aportadoHoy + i);
+  return total;
+}
+
+/** Tope total del día, contando el tramo al doble de precio. */
+export const TOPE_TOTAL_PA = () => CONFIG.topeDiarioPA + CONFIG.topeExtraPA;
+
 export function puedeAportarPA(e: Estado): number {
-  const porTope = CONFIG.topeDiarioPA - e.aportadoHoy;
-  const porMonedas = Math.floor(e.monedas / CONFIG.monedasPorPA);
-  return Math.max(0, Math.min(porTope, porMonedas));
+  let n = 0;
+  let monedas = e.monedas;
+  while (e.aportadoHoy + n < TOPE_TOTAL_PA()) {
+    const c = costoPA(e.aportadoHoy + n);
+    if (monedas < c) break;
+    monedas -= c;
+    n += 1;
+  }
+  return n;
 }
 
 /** Aporta PA con monedas. Devuelve los PA realmente aportados. */
 export function aportar(e: Estado, pa: number): number {
   const n = Math.min(Math.floor(pa), puedeAportarPA(e));
   if (n <= 0) return 0;
-  e.monedas -= n * CONFIG.monedasPorPA;
+  e.monedas -= costoDePA(e, n);
   e.aportadoHoy += n;
   e.aportado += n;
   e.fondo += n;

@@ -21,8 +21,8 @@ describe('escalar el edificio', () => {
   it('cada vez se sube más rápido, con tope, y caen más seguido', () => {
     expect(velocidad(20, 1.4)).toBeGreaterThan(velocidad(0, 1.4));
     expect(velocidad(500, 1.6)).toBe(170);
-    expect(intervalo(0)).toBeCloseTo(1.2);
-    expect(intervalo(100)).toBeCloseTo(0.45);
+    expect(intervalo(0)).toBeCloseTo(1.0);
+    expect(intervalo(100)).toBeCloseTo(0.38);
   });
 
   it('siempre queda un carril libre y las monedas llegan solas', () => {

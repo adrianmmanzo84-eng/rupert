@@ -30,7 +30,10 @@ export class Instrucciones extends Phaser.Scene {
     // Cada paso puede ocupar una o dos líneas: se mide antes de dibujar la caja.
     const lineas = pasos.map((p, i) => texto(this, x + 30, 0, p, { tam: 11, ancho: w - 46 }).setData('n', i));
     const altos = lineas.map((l) => l.height / E + 6);
-    const h = 64 + altos.reduce((s, a) => s + a, 0) + 36;
+    // Al pie, la descripción de la changa con el chiste de Rupert (R048).
+    const pie = m ? texto(this, ANCHO / 2, 0, `«${m.descripcion}»`, { tam: 10, ancho: w - 40, alinear: 'center', color: '#c9b9a6' }).setOrigin(0.5, 0).setDepth(3) : null;
+    const altoPie = pie ? pie.height / E + 6 : 0;
+    const h = 64 + altos.reduce((s, a) => s + a, 0) + altoPie + 36;
     const y = Math.max(6, (ALTO - h) / 2);
     const g = this.add.graphics().setDepth(1);
     caja(g, x, y, w, h, COLOR.panel);
@@ -47,6 +50,7 @@ export class Instrucciones extends Phaser.Scene {
       l.setY(yy * E);
       yy += altos[i];
     });
+    pie?.setY((yy + 2) * E);
     boton(this, ANCHO / 2 - 60, y + h - 30, 120, 24, '¡A jugar!', () => this.jugar(), 14).cont.setDepth(3);
     this.input.keyboard?.once('keydown-ENTER', () => this.jugar());
     this.input.keyboard?.once('keydown-SPACE', () => this.jugar());

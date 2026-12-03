@@ -15,7 +15,8 @@ export interface Env {
 /** Cupo del barrio de prueba (prueba cerrada de testers y versiones de prueba). */
 const CUPO_PRUEBA = 20;
 /** Tope diario de PA aportados con monedas por jugador (igual que en el juego). */
-const TOPE_DIARIO_PA = 60;
+/** Tope diario por jugador: 60 PA a precio normal y 60 más al doble (R048; el precio lo cobra el juego). */
+const TOPE_DIARIO_PA = 120;
 /** Jugadores nuevos por dirección IP y por día (contra la creación masiva de cuentas). */
 const NUEVOS_POR_IP = 10;
 const DIA_MS = 86_400_000;

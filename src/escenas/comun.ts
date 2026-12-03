@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { COMO_SE_JUEGA } from '../core/minijuegos';
+import { COMO_SE_JUEGA, MINIJUEGOS } from '../core/minijuegos';
 import { musica, sonar } from '../audio/sonido';
 import { vibrar } from '../audio/vibrar';
 import { anotarRecord, multiplicador, pagarMinijuego } from '../core/estado';
 import { al } from '../core/textos';
 import { multiplicadorCombo, ritmoDeEtapa } from '../core/minijuegos';
-import { guardarPartida, juego, progresoMision } from '../juego';
+import { guardarPartida, juego, misionesParaCartel, progresoMision } from '../juego';
+import { aportarAhora, paConMonedas } from '../red/aportes';
 import { fondoDeEtapa } from '../core/lugares';
 import { ALTO, ANCHO, COLOR, E, boton, caja, texto } from '../ui/ui';
 import { brillo, confeti, monedasHacia, polvo, texturasFx } from '../ui/efectos';
@@ -173,32 +174,64 @@ export function terminarMinijuego(esc: Phaser.Scene, puntos: number, detalle = '
   // Un Recuerdo (R044) se juega por el récord: no paga ni cuenta para las misiones.
   const recuerdo = esc.registry.get('recuerdo') === true;
   esc.registry.remove('recuerdo');
-  const pago = recuerdo ? 0 : pagarMinijuego(juego.e, puntos);
+  const factor = MINIJUEGOS.find((m) => m.escena === esc.scene.key)?.pago ?? 1;
+  const pago = recuerdo ? 0 : pagarMinijuego(juego.e, puntos, factor);
   juego.e.jugadas[esc.scene.key] = (juego.e.jugadas[esc.scene.key] ?? 0) + 1;
   musica(null);
   // Récord personal (R041): se avisa solo si ya había uno, para que la primera partida no lo regale.
   const antes = anotarRecord(juego.e, esc.scene.key, puntos);
   const record = juego.e.records[esc.scene.key] ?? 0;
   guardarPartida();
-  // Misiones del día (R043).
+  // Misiones del día (R043); las que se cumplen ahora van adentro del cartel (R048).
+  misionesParaCartel.lista = [];
   if (!recuerdo) progresoMision('changa', 1, esc.scene.key);
   if (pago > 0) progresoMision('monedas', pago);
   if (antes !== null && antes > 0) progresoMision('record');
+  const cumplidas = misionesParaCartel.lista;
+  misionesParaCartel.lista = null;
+  if (cumplidas.length) esc.game.events.emit('mision');
   // Fondo que se oscurece detrás del cartel.
   const velo = esc.add.rectangle(0, 0, ANCHO * E, ALTO * E, 0x0b0812, 0.6).setOrigin(0).setDepth(99).setInteractive().setAlpha(0);
   esc.tweens.add({ targets: velo, alpha: 1, duration: 250 });
   const capa = esc.add.container(0, 0).setDepth(100);
   const g = esc.add.graphics();
-  caja(g, 120, 66, 240, 128, COLOR.panel);
   capa.add(g);
-  capa.add(texto(esc, 240, 74, pago > 0 ? al(TITULOS_COBRO) : al(TITULOS_SIN_COBRO), { tam: 16, color: COLOR.oro }).setOrigin(0.5, 0));
+  capa.add(texto(esc, 240, 0, pago > 0 ? al(TITULOS_COBRO) : al(TITULOS_SIN_COBRO), { tam: 16, color: COLOR.oro }).setOrigin(0.5, 0));
   const lineas = [detalle, `Puntos: ${puntos}${antes === null ? `  (récord: ${record})` : ''}`, recuerdo ? 'Recuerdo: sin monedas, pero el récord cuenta' : `Rendimiento x${multiplicador(juego.e).toFixed(2)}`, recuerdo ? '' : `Ganaste ${pago} monedas`].filter(Boolean).join('\n');
-  capa.add(texto(esc, 240, 96, lineas, { tam: 12, alinear: 'center' }).setOrigin(0.5, 0));
-  const volver = boton(esc, 195, 166, 90, 22, 'Volver', () => {
+  const cuerpo = texto(esc, 240, 0, lineas, { tam: 12, alinear: 'center' }).setOrigin(0.5, 0);
+  capa.add(cuerpo);
+  const extra = cumplidas.slice(0, 2).map((m) => `¡Misión cumplida! ${m.texto} (+${m.premio}, cóbrala en «Misiones»)`).join('\n');
+  const mis = extra ? texto(esc, 240, 0, extra, { tam: 10, color: COLOR.verde, alinear: 'center', ancho: 300 }).setOrigin(0.5, 0) : null;
+  if (mis) capa.add(mis);
+  // Alto del cartel según lo que trae; centrado en la pantalla.
+  const alto = 24 + cuerpo.height / E + (mis ? mis.height / E + 6 : 0) + 38;
+  const y0 = Math.max(30, Math.round((ALTO - alto) / 2) - 6);
+  const ancho = mis ? 320 : 260;
+  caja(g, 240 - ancho / 2, y0, ancho, alto, COLOR.panel);
+  (capa.list[1] as Phaser.GameObjects.Text).setY((y0 + 8) * E);
+  cuerpo.setY((y0 + 30) * E);
+  mis?.setY((y0 + 30 + cuerpo.height / E + 4) * E);
+  const yb = y0 + alto - 30;
+  // Aportar lo ganado (R048): une el momento de cobrar con el objetivo del barrio.
+  const paPosibles = recuerdo ? 0 : paConMonedas(pago);
+  const volver = boton(esc, paPosibles > 0 ? 240 - 104 : 195, yb, paPosibles > 0 ? 80 : 90, 22, 'Volver', () => {
     esc.cameras.main.fadeOut(220, 11, 8, 18);
     esc.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => esc.scene.start('Hogar'));
   });
   capa.add(volver.cont);
+  if (paPosibles > 0) {
+    const ap = boton(esc, 240 - 18, yb, 122, 22, `Aportar +${paPosibles} PA`, () => {
+      const r = aportarAhora(paPosibles);
+      if (r.n <= 0) return;
+      ap.activar(false);
+      ap.rotulo(`¡+${r.n} PA al fondo!`);
+      sonar(r.subio ? 'meta' : 'aporte');
+      vibrar(r.subio ? 'logro' : 'suave');
+      monedasHacia(esc, 300 * E, yb * E, 240 * E, 8 * E, 6);
+      flotar(esc, r.subio ? '¡Meta del barrio cumplida!' : 'Rupert te lo agradece. El barrio también.', 240, y0 - 10, true, false);
+    }, 11);
+    capa.add(ap.cont);
+  }
   if (antes !== null && antes > 0) {
     const nuevo = texto(esc, 300, 60, '¡Nuevo récord!', { tam: 12, color: COLOR.verde }).setOrigin(0.5).setAngle(8).setDepth(101).setScale(0);
     esc.tweens.add({ targets: nuevo, scale: 1, duration: 400, delay: 450, ease: 'Back.easeOut' });

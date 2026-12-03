@@ -8,6 +8,8 @@
     <meta name="description" content="Prototipo de Rupert: Road to Progress. Entre todos sacamos adelante a Rupert." />
     <link rel="icon" type="image/png" href="assets/ui/favicon.png" />
     <style>
+      /* El juego va por encima del fondo de los costados (R048). */
+      canvas { position: relative; z-index: 1; }
       html, body { margin: 0; height: 100%; background: #140e1c; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
       #pantalla { width: 100vw; height: 100vh; height: 100dvh; }
       #girar { display: none; }

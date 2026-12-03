@@ -51,9 +51,10 @@ describe('consejos en contexto (R042)', () => {
   it('aparecen cuando hacen falta, uno por vez, y no se repiten', async () => {
     const { consejoPendiente } = await import('../src/core/estado');
     const e = nuevoEstado(0);
-    e.hambre = 80; e.higiene = 80; e.animo = 80; e.monedas = 0;
+    e.hambre = 80; e.higiene = 30; e.animo = 80; e.monedas = 0;
+    // Antes de la primera changa no hay consejos (R048).
     expect(consejoPendiente(e)).toBeNull();
-    e.higiene = 30;
+    e.jugadas = { Basura: 1 };
     expect(consejoPendiente(e)).toBe('necesidades');
     e.consejos.push('necesidades');
     e.inventario.sandwich = 0; e.hambre = 40; e.monedas = 60;

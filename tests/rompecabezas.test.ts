@@ -185,7 +185,7 @@ describe('ritmo y combo', () => {
     expect(ritmoDeEtapa(9)).toBeCloseTo(1.6);
   });
 
-  it('el combo sube con los aciertos seguidos', () => {
-    expect([0, 2, 3, 5, 6, 9, 10, 30].map(multiplicadorCombo)).toEqual([1, 1, 1.5, 1.5, 2, 2, 2.5, 2.5]);
+  it('el combo sube con los aciertos seguidos, hasta ×2 (R048)', () => {
+    expect([0, 2, 3, 5, 6, 9, 10, 30].map(multiplicadorCombo)).toEqual([1, 1, 1.5, 1.5, 2, 2, 2, 2]);
   });
 });

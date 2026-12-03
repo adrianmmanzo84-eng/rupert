@@ -292,6 +292,8 @@ export class Hogar extends Phaser.Scene {
       this.decir(`¡Mi nuevo lugar: ${LUGARES[this.esc.lugar]}! Gracias por ayudarme a llegar. Prometo no arruinarlo. Por lo menos, no hoy.`);
     } else if (dia.gracia) this.decir(`Ayer no viniste, pero te guardé la racha: ${e.racha} días. Por esta vez. Una vez por semana soy así de generoso.`);
     else if (dia.nuevoDia && e.racha > 1) this.decir(`¡Volviste! Racha de ${e.racha} días: te guardé ${dia.regalo} monedas. Casi me las gasto, pero me contuve. Casi.`);
+    // Si está por empezar el tutorial, Rupert no saluda: su globo pisaba los carteles (R048).
+    else if (!e.tutorial) { /* el tutorial habla por él */ }
     else if (dia.nuevoDia) this.decir(`¡Hola! Encontré ${dia.regalo} monedas en el bolsillo. Son tuyas. Hasta me sorprendió tener bolsillo.`);
     else this.decir(this.charlaSegunEstado());
     // También celebra si la meta se llenó desde la pantalla del fondo (aporte o compra).
@@ -375,7 +377,9 @@ export class Hogar extends Phaser.Scene {
       this.despertarSiesta?.();
       return;
     }
-    if (this.panelAbierto) return;
+    // Mientras hay un tutorial o un consejo abierto, el toque es para el cartel (R048: tocar «Siguiente»
+    // también le llegaba a Rupert y se ponía a hablar).
+    if (this.panelAbierto || this.cerrarTutorial) return;
     if (this.menu) {
       this.cerrarMenu();
       return;
@@ -634,7 +638,7 @@ export class Hogar extends Phaser.Scene {
     this.tweens.killTweensOf(this.hud.misiones.cont);
     this.hud.misiones.cont.setScale(1);
     if (listas > 0) this.tweens.add({ targets: this.hud.misiones.cont, scale: 1.06, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.hud.etapa.setText(`Etapa ${e.etapa} · prototipo v${__VERSION__}${MODO_PRUEBAS ? ' · MODO PRUEBAS' : ''}`);
+    this.hud.etapa.setText(MODO_PRUEBAS ? `Etapa ${e.etapa} · prototipo v${__VERSION__} · MODO PRUEBAS` : `Etapa ${e.etapa}`);
   }
 
   private abrir(): void {
@@ -729,14 +733,14 @@ export class Hogar extends Phaser.Scene {
         ...m.lista.map((x) => ({
           titulo: x.texto,
           detalle: `${x.progreso}/${x.meta} · premio: ${x.premio} monedas`,
-          accion: x.cobrada ? 'Cobrada' : 'Cobrar',
+          accion: x.cobrada ? 'Cobrada' : x.progreso >= x.meta ? 'Cobrar' : `Falta ${x.meta - x.progreso}`,
           activa: !x.cobrada && x.progreso >= x.meta,
           alPulsar: () => cobrar(cobrarMision(m, x.id), false),
         })),
         {
           titulo: 'Las tres misiones',
           detalle: `Premio extra: ${PREMIO_TRES} monedas y una sopa`,
-          accion: m.extra ? 'Cobrada' : 'Cobrar',
+          accion: m.extra ? 'Cobrada' : todas ? 'Cobrar' : 'Faltan',
           activa: todas && !m.extra,
           alPulsar: () => cobrar(cobrarExtra(m), true),
         },
@@ -1067,21 +1071,33 @@ export class Hogar extends Phaser.Scene {
     const cerrar = panel(
       this,
       `Tienda · tienes ${e.monedas} monedas`,
-      ([...COMIDAS, ...ASEO] as Objeto[]).map((o) => ({
-        icono: o,
-        titulo: ARTICULOS[o].nombre,
-        detalle: `${ARTICULOS[o].precio} monedas · tienes ${e.inventario[o]}`,
-        accion: 'Comprar',
-        activa: e.monedas >= ARTICULOS[o].precio,
-        alPulsar: () => {
-          if (comprar(e, o)) {
-            this.cambio();
+      ([...COMIDAS, ...ASEO] as Objeto[]).map((o) => {
+        // R048: comprar y usar en un solo toque. Si Rupert ya está lleno (o limpio), se guarda para después.
+        const comida = (COMIDAS as Objeto[]).includes(o);
+        const lleno = comida ? e.hambre >= 95 : e.higiene >= 95;
+        return {
+          icono: o,
+          titulo: ARTICULOS[o].nombre,
+          detalle: `${ARTICULOS[o].precio} monedas · ${lleno ? 'se guarda' : comida ? 'se come al comprarlo' : 'se usa al comprarlo'}${e.inventario[o] ? ` · tienes ${e.inventario[o]}` : ''}`,
+          accion: lleno ? 'Comprar' : o === 'cafe' ? 'Tomar ya' : comida ? 'Comer ya' : 'Usar ya',
+          activa: e.monedas >= ARTICULOS[o].precio,
+          alPulsar: () => {
+            if (!comprar(e, o)) return;
             cerrar();
-            this.panelTienda();
-          }
-        },
-      })),
-      'Consigue monedas buscando en el contenedor y recogiendo cosas del suelo.',
+            if (lleno || !usar(e, o)) {
+              this.cambio();
+              this.decir(comida ? 'Lo guardo para después. Ahora no me entra ni una miga. Qué frase rara para mí.' : 'Lo guardo. Hoy ya brillo. Bueno, más o menos.');
+              return;
+            }
+            const anim = comida ? 'comer' : 'lavarse';
+            sonar(comida ? 'comer' : 'agua');
+            progresoMision(comida ? 'comer' : 'asearse');
+            this.rupert.hacer(anim, () => this.decir(comida ? '¡Riquísimo! Gracias. Comí tan rápido que no me enteré. Entrenamiento de años.' : '¡Qué bien se siente estar limpio! Había olvidado esta sensación. Es rara.'), o);
+            this.cambio();
+          },
+        };
+      }),
+      'Las monedas salen de las changas y de lo que encuentres tirado.',
       () => (this.panelAbierto = false),
     );
     this.abrir();

@@ -19,6 +19,8 @@ export interface Minijuego {
   domingo?: boolean;
   /** Se juega una sola vez como parte de la historia; después queda en Recuerdos (R044). */
   unaVez?: boolean;
+  /** Monedas por punto (1 si falta), para que todas paguen parecido por minuto (R048). */
+  pago?: number;
 }
 
 /** Lo que el catálogo necesita saber además de la etapa: si hoy es domingo y qué changas ya se jugaron. */
@@ -49,7 +51,7 @@ export function lugarDeEtapa(etapa: number): LugarVida {
 }
 
 export const MINIJUEGOS: Minijuego[] = [
-  { id: 'basura', nombre: 'Buscar en la basura', descripcion: 'Atrapa lo que sirve y esquiva lo que no. Mi especialidad.', lugar: 'callejon', desde: 0, hasta: 2, escena: 'Basura' },
+  { id: 'basura', nombre: 'Buscar en la basura', descripcion: 'Atrapa lo que sirve y esquiva lo que no. Mi especialidad.', lugar: 'callejon', desde: 0, hasta: 2, escena: 'Basura', pago: 0.85 },
   { id: 'reciclaje', nombre: 'Juntar para reciclar', descripcion: 'Separa cada cosa en su tacho. La vida no tiene tachos, pero esto sí.', lugar: 'callejon', desde: 0, hasta: 4, escena: 'Reciclaje' },
   { id: 'collares', nombre: 'Collares de chapitas', descripcion: 'Arma el collar que pide el cliente y véndelo. Alta joyería de chapitas.', lugar: 'callejon', desde: 0, hasta: 3, escena: 'Collares' },
   { id: 'ratones', nombre: 'Carrera del domingo', descripcion: 'La carrera de ratones del barrio, solo los domingos. Se apuesta queso, nunca plata.', lugar: 'callejon', desde: 0, hasta: 9, escena: 'Ratones', domingo: true },
@@ -61,9 +63,9 @@ export const MINIJUEGOS: Minijuego[] = [
   { id: 'cocina', nombre: 'Cocinar recetas', descripcion: 'Sigue la receta con el hornillo. Hasta hoy, nada explotó.', lugar: 'pieza', desde: 6, hasta: 9, escena: 'Cocina' },
   { id: 'examenes', nombre: 'Exámenes de ingenio', descripcion: 'Acertijos contra reloj. El único reloj que me importa es el del estómago.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Examenes' },
   { id: 'almacen', nombre: 'Reponer el almacén', descripcion: 'Tres en línea: ordena el estante. Con 4, 5 o una cruz nacen ofertas especiales, y las buenas jugadas regalan segundos. Nadie me grita. Pura vida.', lugar: 'plaza', desde: 2, hasta: 9, escena: 'Almacen' },
-  { id: 'escalada', nombre: 'Escalar el edificio', descripcion: '30 segundos para trepar 20 pisos hasta el dpto, esquivando macetas, palomas, ropa tendida y hasta muebles. Mi vértigo y yo discrepamos.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Escalada' },
+  { id: 'escalada', nombre: 'Escalar el edificio', descripcion: '30 segundos para trepar 20 pisos hasta el dpto, esquivando macetas, palomas, ropa tendida y hasta muebles. Mi vértigo y yo discrepamos.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Escalada', pago: 0.65 },
   { id: 'plomeria', nombre: 'Changa de plomería', descripcion: 'Gira los caños para que corra el agua. Si falla, el mojado soy yo.', lugar: 'ciudad', desde: 5, hasta: 9, escena: 'Plomeria' },
-  { id: 'cafeteria', nombre: 'Turno en la cafetería', descripcion: 'Carga la bandeja y lleva cada pedido a su mesa antes de que se impacienten. Los estudiantes tienen hambre y poco presupuesto. Como yo.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Cafeteria' },
+  { id: 'cafeteria', nombre: 'Turno en la cafetería', descripcion: 'Carga la bandeja y lleva cada pedido a su mesa antes de que se impacienten. Los estudiantes tienen hambre y poco presupuesto. Como yo.', lugar: 'instituto', desde: 7, hasta: 9, escena: 'Cafeteria', pago: 0.5 },
   { id: 'mudanza', nombre: 'Cargar la mudanza', descripcion: 'Encastra cajas y muebles en el baúl del auto. Si sobra algo, lo llevo en la falda.', lugar: 'taller', desde: 8, hasta: 9, escena: 'Mudanza' },
   { id: 'jardin', nombre: 'Cuidar el jardín', descripcion: 'Riega, saca yuyos y espanta palomas. Mi primer jardín. Mi primer enemigo: el yuyo.', lugar: 'casa', desde: 9, hasta: 9, escena: 'Jardin' },
   { id: 'electricidad', nombre: 'Changa de electricidad', descripcion: 'Une cada enchufe con su foco sin cruzar cables. Mi pelo ya está electrizado de sobra.', lugar: 'pieza', desde: 6, hasta: 9, escena: 'Electricidad' },
@@ -177,7 +179,8 @@ export function ritmoDeEtapa(etapa: number): number {
 
 /** Multiplicador por aciertos seguidos: ×1,5 desde 3, ×2 desde 6, ×2,5 desde 10. Un error lo corta. */
 export function multiplicadorCombo(racha: number): number {
-  return racha >= 10 ? 2.5 : racha >= 6 ? 2 : racha >= 3 ? 1.5 : 1;
+  // Tope ×2 (R048): con ×2,5 las changas de aciertos rápidos pagaban de más.
+  return racha >= 6 ? 2 : racha >= 3 ? 1.5 : 1;
 }
 
 /**

@@ -30,7 +30,8 @@ export function velocidad(pisos: number, ritmo: number): number {
 
 /** Segundos entre una caída y la siguiente: bajan de 1,2 a 0,45 con la altura. */
 export function intervalo(pisos: number): number {
-  return Math.max(0.45, 1.2 - 0.03 * pisos);
+  // R048: más seguido (antes 1,2 s bajando a 0,45): esquivando simple se llegaba con 18 s de sobra.
+  return Math.max(0.38, 1.0 - 0.035 * pisos);
 }
 
 /** Qué cae: objeto liviano, maceta (pesada, avisa antes), mueble (más pesado todavía), paloma (zigzaguea) o moneda. */
@@ -43,7 +44,7 @@ export interface Caida {
 
 /**
  * Lo que cae en la próxima tanda. Una de cada cinco veces es una moneda. Del resto: desde el piso 3 a veces una
- * maceta, desde el 5 a veces una soga con ropa (cubre dos carriles), desde el 6 a veces una paloma y desde el 10 a veces un mueble. Desde el piso 8 a veces caen dos a la vez
+ * maceta, desde el 5 a veces una soga con ropa (cubre dos carriles), desde el 6 a veces una paloma y desde el 10 a veces un mueble. Desde el piso 6 (R048) a veces caen dos a la vez
  * (siempre queda un carril libre).
  */
 export function siguienteTanda(pisos: number, azar: Azar = Math.random): Caida[] {
@@ -60,7 +61,7 @@ export function siguienteTanda(pisos: number, azar: Azar = Math.random): Caida[]
   };
   const a = carril();
   const res: Caida[] = [{ carril: a, tipo: elegir() }];
-  if (pisos >= 8 && azar() < Math.min(0.5, 0.15 + 0.02 * (pisos - 8))) {
+  if (pisos >= 6 && azar() < Math.min(0.5, 0.15 + 0.025 * (pisos - 6))) {
     let b = carril();
     if (b === a) b = (a + 1) % CARRILES;
     res.push({ carril: b, tipo: elegir() });
